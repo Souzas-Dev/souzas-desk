@@ -10,6 +10,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 |---|---|---|
 | v0.1.0 | Diagnósticos básicos e arquitetura modular | Implementada |
 | v0.1.1 | Estabilidade, tratamento de erros e testes | Implementada |
+| v0.1.2 | Versão centralizada, dados em LOCALAPPDATA e releases empacotadas | Implementada |
 | v0.2 | Diagnósticos ampliados | Planejada |
 | v0.3 | Assistentes de reparo controlados | Planejada |
 | v0.4 | Interface gráfica para Windows | Planejada |
@@ -39,10 +40,23 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 - [x] Adicionar validação de entradas.
 - [x] Configurar execução automatizada de testes.
 
-### Pendencias para versoes futuras
+## v0.1.2 — Distribuição e organização
 
-- [ ] Melhorar gerenciamento de logs.
-- [ ] Centralizar informacoes de versao.
+- [x] Centralizar informações de versão no manifesto `src/SouzasDesk.psd1`.
+- [x] Gravar relatórios e logs em `%LOCALAPPDATA%\SouzasDesk`.
+- [x] Permitir pasta de dados personalizada (`-DataFolder`).
+- [x] Gerar pacote zip com SHA256.
+- [x] Publicar releases automaticamente a partir de tags.
+- [x] Testar a sincronização da versão na documentação.
+
+### Pendências para versões futuras
+
+- [ ] Melhorar gerenciamento de logs (rotação e retenção).
+- [ ] Definir licença de redistribuição (Issue #11).
+- [ ] Migrar testes para Pester 5 com mocks.
+- [ ] Validar também no PowerShell 7.
+- [ ] Assinar scripts com Authenticode.
+
 ## v0.2 — Diagnósticos ampliados
 
 - [ ] Diagnóstico de conectividade em etapas.

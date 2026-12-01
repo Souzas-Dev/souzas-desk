@@ -26,9 +26,33 @@ Utilizamos mensagens descritivas:
 
 Execute no Windows PowerShell 5.1:
 
+    .\tests\Action.Tests.ps1
+    .\tests\Audit.Integration.Tests.ps1
+    .\tests\Resilience.Tests.ps1
     .\tests\Smoke.Tests.ps1
+    .\tests\Version.Tests.ps1
+    .\tests\Lint.Tests.ps1
+
+O teste de lint requer PSScriptAnalyzer 1.25.0.
 
 Não declare testes aprovados sem executá-los.
+
+## Versão
+
+A versão fica somente em `ModuleVersion` no arquivo
+`src/SouzasDesk.psd1`. Não escreva números de versão
+no código.
+
+Ao preparar uma nova versão, atualize no mesmo PR:
+
+- `ModuleVersion` em `src/SouzasDesk.psd1`;
+- nova entrada no topo do `CHANGELOG.md`;
+- badge, exemplo do menu e tabela de roadmap do `README.md`;
+- tabela de versões do `docs/ROADMAP.md`;
+- registro em `docs/DEVLOG.md`.
+
+O `Version.Tests.ps1` falha se algum desses pontos
+divergir. A publicação é descrita em docs/GIT-GITHUB.md.
 
 ## Segurança
 

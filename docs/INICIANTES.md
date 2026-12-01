@@ -48,6 +48,20 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 
 Não altere políticas de computadores corporativos sem autorização.
 
+Se você baixou o zip da release, confira o SHA256 e desbloqueie o arquivo antes de extrair, conforme o [README](../README.md#opção-a--baixar-a-release-recomendado):
+
+```powershell
+Unblock-File .\SouzasDesk-v0.1.2.zip
+```
+
+### Onde ficam os arquivos gerados?
+
+Relatórios e logs são gravados em `%LOCALAPPDATA%\SouzasDesk`. Para abrir a pasta:
+
+```powershell
+explorer "$env:LOCALAPPDATA\SouzasDesk"
+```
+
 ## 3. Entendendo a estrutura
 
 ### O que é um arquivo `.ps1`?
@@ -67,6 +81,18 @@ Import-Module .\src\Modules\SystemInfo.psm1
 ```
 
 O comando importa funções de diagnóstico do sistema.
+
+### O que é um arquivo `.psd1`?
+
+É um manifesto de módulo: descreve versão, autor, módulos carregados e funções exportadas.
+
+```powershell
+Import-Module .\src\SouzasDesk.psd1
+Get-SDVersion
+Get-Command -Module SouzasDesk
+```
+
+No projeto, `ModuleVersion` do manifesto é a única fonte da versão.
 
 ## 4. Conceitos fundamentais
 
@@ -179,7 +205,13 @@ Execute:
 .\tests\Smoke.Tests.ps1
 ```
 
-O script verifica sintaxe, importação dos módulos, consultas básicas, geração de relatório e auditoria.
+O script verifica sintaxe, importação do manifesto, consultas básicas, geração de relatório e auditoria, usando uma pasta temporária.
+
+Para conferir se a versão está sincronizada na documentação:
+
+```powershell
+.\tests\Version.Tests.ps1
+```
 
 O resultado precisa ser observado no Windows; a existência do teste não significa que ele já foi aprovado.
 
