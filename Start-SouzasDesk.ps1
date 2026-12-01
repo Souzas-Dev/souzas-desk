@@ -1,31 +1,41 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Souzas Desk v0.1 - menu de diagnosticos para Windows.
+    Souzas Desk - menu de diagnosticos para Windows.
 .DESCRIPTION
-    Ponto de entrada. Importa os modulos e exibe opcoes de leitura/diagnostico.
+    Ponto de entrada. Importa o modulo SouzasDesk e exibe opcoes de leitura/diagnostico.
     Nao requer elevacao e nao modifica configuracoes do Windows.
+.PARAMETER DataFolder
+    Pasta onde relatorios e logs sao gravados.
+    Padrao: %LOCALAPPDATA%\SouzasDesk.
+.EXAMPLE
+    .\Start-SouzasDesk.ps1
+.EXAMPLE
+    .\Start-SouzasDesk.ps1 -DataFolder 'D:\Suporte\SouzasDesk'
 #>
+[CmdletBinding()]
+param(
+    [string]$DataFolder
+)
 
 $ErrorActionPreference = 'Stop'
 
 if ($env:OS -ne 'Windows_NT') {
-    throw 'O Souzas Desk v0.1 requer Windows 10/11.'
+    throw 'O Souzas Desk requer Windows 10/11.'
 }
 
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ModulesFolder = Join-Path $ProjectRoot 'src\Modules'
-$DataFolder = Join-Path $ProjectRoot 'data'
+Import-Module -Name (Join-Path $ProjectRoot 'src\SouzasDesk.psd1') -Force -ErrorAction Stop
 
-foreach ($ModuleName in @('SystemInfo.psm1', 'NetworkInfo.psm1', 'Reporting.psm1', 'Audit.psm1', 'MenuAction.psm1')) {
-    $ModulePath = Join-Path $ModulesFolder $ModuleName
-    Import-Module -Name $ModulePath -Force -ErrorAction Stop
+$AppVersion = Get-SDVersion
+if ([string]::IsNullOrWhiteSpace($DataFolder)) {
+    $DataFolder = Get-SDDefaultDataFolder
 }
 
 function Show-SDMenu {
     Clear-Host
     Write-Host '================================================' -ForegroundColor Cyan
-    Write-Host '            SOUZAS DESK | v0.1.1              ' -ForegroundColor Cyan
+    Write-Host ('            SOUZAS DESK | v{0}' -f $AppVersion) -ForegroundColor Cyan
     Write-Host '          Windows Support Toolkit             ' -ForegroundColor Cyan
     Write-Host '                By Souzas Dev                 ' -ForegroundColor DarkCyan
     Write-Host '================================================' -ForegroundColor Cyan
@@ -36,6 +46,7 @@ function Show-SDMenu {
     Write-Host '  [0] Sair'
     Write-Host '------------------------------------------------'
     Write-Host 'Modo: diagnostico (sem alteracoes no Windows)' -ForegroundColor Green
+    Write-Host ('Dados locais: {0}' -f $DataFolder) -ForegroundColor DarkGray
     Write-Host ''
 }
 

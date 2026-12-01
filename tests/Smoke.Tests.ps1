@@ -9,10 +9,9 @@ if ($env:OS -ne 'Windows_NT') {
 }
 
 $Root = Split-Path -Parent $PSScriptRoot
-$ModulesDir = Join-Path $Root 'src\Modules'
 
 Write-Host '[1/5] Checando sintaxe PowerShell...'
-foreach ($File in @(Get-ChildItem -Path $Root -Recurse -File | Where-Object { $_.Extension -in @('.ps1', '.psm1') })) {
+foreach ($File in @(Get-ChildItem -Path $Root -Recurse -File | Where-Object { $_.Extension -in @('.ps1', '.psm1', '.psd1') })) {
     $Tokens = $null
     $ParserErrors = $null
     [void][System.Management.Automation.Language.Parser]::ParseFile($File.FullName, [ref] $Tokens, [ref] $ParserErrors)
@@ -21,10 +20,8 @@ foreach ($File in @(Get-ChildItem -Path $Root -Recurse -File | Where-Object { $_
     }
 }
 
-Write-Host '[2/5] Carregando modulos...'
-foreach ($ModuleName in @('SystemInfo.psm1', 'NetworkInfo.psm1', 'Reporting.psm1', 'Audit.psm1')) {
-    Import-Module -Name (Join-Path $ModulesDir $ModuleName) -Force -ErrorAction Stop
-}
+Write-Host '[2/5] Carregando o modulo SouzasDesk...'
+Import-Module -Name (Join-Path $Root 'src\SouzasDesk.psd1') -Force -ErrorAction Stop
 
 Write-Host '[3/5] Consultando o Windows e a rede...'
 $System = Get-SDSystemInfo
@@ -33,29 +30,38 @@ if ([string]::IsNullOrWhiteSpace($System.Sistema)) {
 }
 $Network = @(Get-SDNetworkInfo)
 
-Write-Host '[4/5] Criando relatorio local e conferindo campos...'
-$DataDir = Join-Path $Root 'data'
-$Path = Export-SDReport -SystemInfo $System -NetworkInfo $Network -DataFolder $DataDir
-if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
-    throw 'O arquivo JSON nao foi criado.'
-}
-$Json = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
-$PrivateFields = @('IPv4', 'Gateway', 'DNS', 'Usuario', 'Hostname', 'MAC', 'Interface')
-foreach ($Field in $PrivateFields) {
-    if ($Json.PSObject.Properties.Name -contains $Field) {
-        throw ('O relatorio contem o campo privado: {0}' -f $Field)
+# Pasta temporaria: o teste nao grava no repositorio nem na pasta real do usuario.
+$DataDir = Join-Path $env:TEMP ('SouzasDesk-Smoke-' + [guid]::NewGuid().ToString('N'))
+
+try {
+    Write-Host '[4/5] Criando relatorio local e conferindo campos...'
+    $Path = Export-SDReport -SystemInfo $System -NetworkInfo $Network -DataFolder $DataDir
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw 'O arquivo JSON nao foi criado.'
+    }
+    $Json = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+    $PrivateFields = @('IPv4', 'Gateway', 'DNS', 'Usuario', 'Hostname', 'MAC', 'Interface')
+    foreach ($Field in $PrivateFields) {
+        if ($Json.PSObject.Properties.Name -contains $Field) {
+            throw ('O relatorio contem o campo privado: {0}' -f $Field)
+        }
+    }
+    if (-not $Json.Projeto) {
+        throw 'O relatorio esta incompleto.'
+    }
+    if ($Json.Versao -ne (Get-SDVersion)) {
+        throw 'A versao do relatorio difere do manifesto.'
+    }
+
+    Write-Host '[5/5] Criando um registro local...'
+    Write-SDAuditEvent -Action 'TESTE' -Status 'OK' -DataFolder $DataDir
+    $Log = Join-Path (Join-Path $DataDir 'logs') 'acoes.csv'
+    if (-not (Test-Path -LiteralPath $Log -PathType Leaf)) {
+        throw 'O registro CSV nao foi criado.'
     }
 }
-if (-not $Json.Projeto) {
-    throw 'O relatorio esta incompleto.'
-}
-
-Write-Host '[5/5] Criando um registro local...'
-Write-SDAuditEvent -Action 'TESTE' -Status 'OK' -DataFolder $DataDir
-$Log = Join-Path (Join-Path $DataDir 'logs') 'acoes.csv'
-if (-not (Test-Path -LiteralPath $Log -PathType Leaf)) {
-    throw 'O registro CSV nao foi criado.'
+finally {
+    Remove-Item -LiteralPath $DataDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host 'PASSOU: verificacoes basicas concluidas.' -ForegroundColor Green
-Write-Host ('Relatorio de teste: {0}' -f $Path)
