@@ -6,6 +6,7 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -53,6 +54,22 @@ jobs:
         run: |
           & .\tests\Resilience.Tests.ps1
           if (-not $?) { exit 1 }
+
+      - name: Testar versao e documentacao sincronizadas
+        shell: powershell
+        run: |
+          & .\tests\Version.Tests.ps1
+          if (-not $?) { exit 1 }
+
+      - name: Testar geracao do pacote
+        shell: powershell
+        run: |
+          $Out = Join-Path $env:RUNNER_TEMP 'sd-dist'
+          $Pkg = & .\build\New-SDPackage.ps1 -OutputFolder $Out
+          if (-not (Test-Path -LiteralPath $Pkg.ZipPath)) { throw 'Zip nao gerado.' }
+          $Hash = (Get-FileHash -LiteralPath $Pkg.ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((Get-Content -LiteralPath $Pkg.HashPath -Raw) -notmatch $Hash) { throw 'SHA256 divergente.' }
+
       - name: Instalar PSScriptAnalyzer
         shell: powershell
         run: |

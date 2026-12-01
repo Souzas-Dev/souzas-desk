@@ -1,6 +1,9 @@
 # Dados locais podem conter informacoes da maquina; NUNCA subir ao GitHub.
 data/
 
+# Pacotes gerados por build/New-SDPackage.ps1
+dist/
+
 # Arquivos temporarios do Windows / editores
 *.tmp
 *.log
