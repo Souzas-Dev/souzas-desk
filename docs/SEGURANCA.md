@@ -1,6 +1,6 @@
 # Segurança e privacidade — Souzas Desk
 
-Política técnica de segurança aplicável ao **Souzas Desk v0.1.0**.
+Política técnica de segurança aplicável ao **Souzas Desk v0.1.x** (atualizada na v0.1.2).
 
 ## 1. Princípios
 
@@ -15,7 +15,7 @@ O projeto segue os princípios de:
 
 ## 2. Escopo da versão atual
 
-A v0.1.0 realiza consultas e diagnósticos.
+A v0.1.x realiza consultas e diagnósticos.
 
 Não executa automaticamente:
 
@@ -54,7 +54,7 @@ Entretanto, ainda contêm características técnicas do computador e não devem 
 O arquivo:
 
 ```text
-data/logs/acoes.csv
+%LOCALAPPDATA%\SouzasDesk\logs\acoes.csv
 ```
 
 Registra apenas:
@@ -67,15 +67,17 @@ O registro não inclui nomes de usuário, IPs ou destino do ping.
 
 ## 5. Armazenamento
 
-Os arquivos de saída são criados dentro de:
+Os arquivos de saída são criados, por padrão, em:
 
 ```text
-data/
-|-- reports/
-`-- logs/
+%LOCALAPPDATA%\SouzasDesk\
+|-- reports\
+`-- logs\
 ```
 
-O `.gitignore` exclui essa pasta do versionamento normal.
+A pasta fica no perfil do usuário, fora da pasta do código, e não exige privilégios administrativos. O parâmetro `-DataFolder` permite indicar outro local; escolha uma pasta com acesso restrito a quem deve ler os relatórios.
+
+Versões até a v0.1.1 gravavam em `data\` dentro do projeto; essa pasta continua excluída do Git pelo `.gitignore`.
 
 Isso não equivale a criptografia ou controle de acesso.
 
@@ -105,6 +107,18 @@ Não contorne políticas de execução definidas por empresas, escolas ou admini
 
 A política de execução não substitui auditoria do código.
 
+### Pacotes da release
+
+Cada release publica `SouzasDesk-vX.Y.Z.zip` e o arquivo `.sha256` correspondente, gerados pelo GitHub Actions a partir da tag.
+
+Antes de executar:
+
+1. Baixe apenas da página oficial de releases do repositório.
+2. Compare o hash: `(Get-FileHash .\SouzasDesk-vX.Y.Z.zip -Algorithm SHA256).Hash.ToLower()` deve ser igual ao conteúdo do `.sha256`.
+3. Só então use `Unblock-File` no zip e extraia.
+
+O SHA256 comprova integridade em relação ao arquivo publicado, mas não substitui assinatura digital. Os scripts ainda não são assinados com Authenticode.
+
 ## 8. Uso corporativo
 
 Antes de executar a ferramenta em dispositivos gerenciados:
@@ -120,9 +134,10 @@ Antes de executar a ferramenta em dispositivos gerenciados:
 - Não há criptografia específica para os arquivos gerados.
 - Não existe gerenciamento de permissões dentro do aplicativo.
 - Não há sistema de retenção ou exclusão automática de logs.
+- Os scripts não possuem assinatura digital (Authenticode).
 - A validação do destino ICMP é básica.
 - Os testes automatizados ainda precisam de maior cobertura.
-- A validação funcional completa da aplicação no Windows ainda precisa ser registrada.
+- A validação funcional foi registrada em uma configuração de Windows (ver DEVLOG).
 
 ## 10. Controles para versões futuras
 

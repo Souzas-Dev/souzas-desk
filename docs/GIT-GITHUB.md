@@ -132,7 +132,10 @@ Verifique uma regra do `.gitignore`:
 
 ```powershell
 git check-ignore data/logs/acoes.csv
+git check-ignore dist/
 ```
+
+Desde a v0.1.2, relatórios e logs ficam em `%LOCALAPPDATA%\SouzasDesk`, fora do repositório. As regras para `data/` e `dist/` continuam como proteção.
 
 Nunca publique credenciais, tokens, dados de clientes ou relatórios privados.
 
@@ -153,6 +156,30 @@ git show HEAD:README.md
 ```
 
 Antes de desfazer alterações, confira o estado do repositório para não perder trabalho.
+
+## 9. Publicar uma nova versão
+
+1. Em uma branch, altere `ModuleVersion` em `src/SouzasDesk.psd1` e atualize CHANGELOG, README, ROADMAP e DEVLOG (veja `CONTRIBUTING.md`).
+2. Rode `.\tests\Version.Tests.ps1` e os demais testes.
+3. Abra o Pull Request, aguarde o CI e faça o merge na `main`.
+4. Crie e envie a tag a partir da `main` atualizada:
+
+```powershell
+git switch main
+git pull
+git tag -a v0.1.2 -m "Souzas Desk v0.1.2"
+git push origin v0.1.2
+```
+
+5. O workflow **Release - Souzas Desk** executa o CI, confere se a tag corresponde ao manifesto, gera `SouzasDesk-vX.Y.Z.zip` e `.sha256` e publica a release com as notas do CHANGELOG.
+
+Para gerar o pacote localmente, sem publicar:
+
+```powershell
+.\build\New-SDPackage.ps1
+```
+
+O resultado fica em `dist/`, ignorada pelo Git.
 
 ## Referências oficiais
 

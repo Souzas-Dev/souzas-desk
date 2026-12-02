@@ -1,6 +1,6 @@
 # Arquitetura do Souzas Desk
 
-Documentação técnica da arquitetura modular do **Souzas Desk v0.1.0**.
+Documentação técnica da arquitetura modular do **Souzas Desk** (atualizada na v0.1.2).
 
 ## 1. Visão geral
 
@@ -18,14 +18,25 @@ souzas-desk/
 |-- Start-SouzasDesk.ps1
 |
 |-- src/
+|   |-- SouzasDesk.psd1
 |   `-- Modules/
+|       |-- AppInfo.psm1
 |       |-- SystemInfo.psm1
 |       |-- NetworkInfo.psm1
 |       |-- Reporting.psm1
-|       `-- Audit.psm1
+|       |-- Audit.psm1
+|       `-- MenuAction.psm1
+|
+|-- build/
+|   `-- New-SDPackage.ps1
 |
 |-- tests/
-|   `-- Smoke.Tests.ps1
+|   |-- Action.Tests.ps1
+|   |-- Audit.Integration.Tests.ps1
+|   |-- Lint.Tests.ps1
+|   |-- Resilience.Tests.ps1
+|   |-- Smoke.Tests.ps1
+|   `-- Version.Tests.ps1
 |
 |-- docs/
 |   |-- ARQUITETURA.md
@@ -36,6 +47,7 @@ souzas-desk/
 |   `-- SEGURANCA.md
 |
 |-- CHANGELOG.md
+|-- NOTICE
 |-- README.md
 `-- .gitignore
 ```
@@ -47,6 +59,8 @@ souzas-desk/
                 |
                 v
      Start-SouzasDesk.ps1
+                |
+   Importa src/SouzasDesk.psd1
                 |
          Menu interativo
                 |
@@ -63,24 +77,37 @@ souzas-desk/
                 v
        Relatório JSON local
 
-     Audit registra ações
-       em arquivo CSV
+   MenuAction executa cada opção
+   e Audit registra o resultado
+          em arquivo CSV
 ```
 
-O menu principal importa os módulos e coordena as operações.
+O menu principal importa o manifesto, que carrega todos os módulos, e coordena as operações.
 
 ## 4. Responsabilidades
 
 | Componente | Responsabilidade |
 |---|---|
-| `Start-SouzasDesk.ps1` | Exibir menu e coordenar ações |
+| `Start-SouzasDesk.ps1` | Exibir menu, receber `-DataFolder` e coordenar ações |
+| `SouzasDesk.psd1` | Manifesto: versão (`ModuleVersion`), módulos e funções exportadas |
+| `AppInfo.psm1` | Informar versão e pasta de dados padrão |
 | `SystemInfo.psm1` | Consultar sistema, CPU e memória |
 | `NetworkInfo.psm1` | Consultar rede e testar conectividade |
 | `Reporting.psm1` | Produzir relatório JSON |
 | `Audit.psm1` | Registrar eventos locais |
-| `Smoke.Tests.ps1` | Verificar sintaxe e funcionamento básico |
+| `MenuAction.psm1` | Executar uma ação e registrar o status, separando erros de diagnóstico e de auditoria |
+| `New-SDPackage.ps1` | Gerar o pacote zip e o SHA256 da versão |
+| `tests/*.Tests.ps1` | Verificar ações, auditoria, resiliência, versão, sintaxe e lint |
 
 ## 5. Contratos das funções
+
+### Get-SDVersion
+
+Retorna a versão definida em `ModuleVersion` do manifesto. É a única fonte de versão do projeto.
+
+### Get-SDDefaultDataFolder
+
+Retorna `%LOCALAPPDATA%\SouzasDesk`, pasta padrão de relatórios e logs.
 
 ### Get-SDSystemInfo
 
@@ -114,6 +141,10 @@ O relatório omite IP, gateway, DNS, hostname, usuário e identificadores de int
 
 Registra data/hora, código da ação e status em arquivo CSV.
 
+### Invoke-SDAction
+
+Executa o bloco de diagnóstico, define o status `OK` ou `ERRO` e registra a auditoria em etapa separada. Uma falha ao gravar o log gera apenas um aviso.
+
 ## 6. Padrões de desenvolvimento
 
 - Funções com verbos descritivos do PowerShell.
@@ -126,26 +157,32 @@ Registra data/hora, código da ação e status em arquivo CSV.
 
 ## 7. Persistência de dados
 
-Arquivos gerados localmente:
+Arquivos gerados localmente, por padrão em `%LOCALAPPDATA%\SouzasDesk` (ou na pasta indicada em `-DataFolder`):
 
 ```text
-data/
-|-- reports/
+%LOCALAPPDATA%\SouzasDesk\
+|-- reports\
 |   `-- relatorio-*.json
-`-- logs/
+`-- logs\
     `-- acoes.csv
 ```
 
-O diretório `data/` é ignorado pelo Git.
+Os dados ficam fora da pasta do código. O `.gitignore` mantém `data/` (usada até a v0.1.1) e `dist/` (pacotes gerados) fora do versionamento.
 
 Esses arquivos não devem ser publicados sem revisão.
 
 ## 8. Limitações arquiteturais
 
 - Os módulos dependem de recursos disponíveis no Windows.
-- Ainda não existem testes de unidade isolados com mocks.
-- Falhas na auditoria podem interferir no tratamento de erros da ação.
+- Os testes usam scripts próprios; ainda não há Pester com mocks das consultas do Windows.
+- Os logs ainda não possuem rotação ou retenção automática.
 - Não existem interface gráfica ou execução remota.
+
+## 8.1 Versionamento e distribuição
+
+- A versão é alterada somente em `ModuleVersion` (`src/SouzasDesk.psd1`).
+- `tests/Version.Tests.ps1` falha se README, CHANGELOG ou ROADMAP não acompanharem o manifesto, ou se houver versão fixa no código.
+- Uma tag `vX.Y.Z` dispara `.github/workflows/release.yml`, que reutiliza o CI, confere a tag e publica o zip com SHA256.
 
 ## 9. Evolução prevista
 

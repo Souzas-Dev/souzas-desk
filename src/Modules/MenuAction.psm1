@@ -9,6 +9,9 @@
     Permite substituir o gravador de log em testes.
 #>
 
+# Dependencia explicita: o gravador padrao usa Write-SDAuditEvent.
+Import-Module -Name (Join-Path $PSScriptRoot 'Audit.psm1') -ErrorAction Stop
+
 function Invoke-SDAction {
     [CmdletBinding()]
     param(

@@ -8,6 +8,39 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
+## [0.1.2] - 2026-11-30
+
+### Adicionado
+
+- Manifesto `src/SouzasDesk.psd1` como fonte unica da versao (#15).
+- Modulo `AppInfo.psm1` com `Get-SDVersion` e `Get-SDDefaultDataFolder`.
+- Parametro `-DataFolder` em `Start-SouzasDesk.ps1`.
+- Linha "Dados locais" no menu, indicando onde relatorios e logs sao gravados.
+- Script `build/New-SDPackage.ps1` para gerar o pacote zip e o SHA256 (#17).
+- Workflow `release.yml`: publica a release ao enviar uma tag `vX.Y.Z`, apos o CI.
+- Teste `Version.Tests.ps1`: valida o manifesto e a sincronizacao da versao com README, CHANGELOG e ROADMAP.
+- Instrucoes de download, verificacao SHA256 e `Unblock-File` no README.
+
+### Modificado
+
+- Relatorios e logs passam a ser gravados em `%LOCALAPPDATA%\SouzasDesk`, fora da pasta do codigo (#16).
+- O menu e o relatorio JSON leem a versao do manifesto em vez de valores fixos.
+- `MenuAction.psm1` e `Reporting.psm1` importam explicitamente os modulos de que dependem.
+- O teste de fumaca usa pasta temporaria e nao grava mais em `data/` no repositorio.
+- O CI pode ser reutilizado pelo workflow de release e tambem valida o empacotamento.
+- PSScriptAnalyzer passa a analisar tambem o manifesto e o script de build.
+
+### Migracao
+
+- Arquivos gerados por versoes anteriores em `data\` (na pasta do projeto) nao sao movidos automaticamente. Copie-os para `%LOCALAPPDATA%\SouzasDesk` se quiser mante-los juntos.
+
+### Limitacoes
+
+- Licenciamento de redistribuicao ainda em definicao (Issue #11); o pacote nao inclui arquivo `LICENSE`.
+- Scripts ainda nao possuem assinatura digital (Authenticode).
+
+---
+
 ## [0.1.1] - 2026-11-19
 
 ### Adicionado

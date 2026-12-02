@@ -2,6 +2,9 @@
 .SYNOPSIS
     Exporta relatorios JSON locais com informacoes reduzidas.
 #>
+
+Import-Module -Name (Join-Path $PSScriptRoot 'AppInfo.psm1') -ErrorAction Stop
+
 function Export-SDReport {
     [CmdletBinding()]
     param(
@@ -22,7 +25,7 @@ function Export-SDReport {
     # Nao inclui IP, gateway, DNS, username, hostname nem nome de interface.
     $Report = [pscustomobject][ordered]@{
         Projeto                 = 'Souzas Desk'
-        Versao                  = '0.1.1'
+        Versao                  = Get-SDVersion
         GeradoEm                = (Get-Date).ToString('o')
         Sistema                 = $SystemInfo.Sistema
         VersaoWindows           = $SystemInfo.Versao

@@ -6,7 +6,7 @@
 
 **Diagnóstico, automação e suporte técnico para ambientes Windows com PowerShell.**
 
-![Version](https://img.shields.io/badge/Version-0.1.1-blue)
+![Version](https://img.shields.io/badge/Version-0.1.2-blue)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows)
 ![Status](https://img.shields.io/badge/Status-MVP-orange)
@@ -39,7 +39,7 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 - Manter registros locais das operações.
 - Evoluir para uma plataforma modular de suporte.
 
-> **Versão atual:** a v0.1.1 é um MVP de diagnóstico. Não executa reparos nem altera configurações do Windows.
+> **Versão atual:** a v0.1.2 é um MVP de diagnóstico. Não executa reparos nem altera configurações do Windows.
 
 ---
 
@@ -76,27 +76,53 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 
 - Windows 10 ou Windows 11.
 - Windows PowerShell 5.1.
-- Git para clonar o repositório.
 - Conta de usuário comum, sem necessidade de administrador.
+- Git, somente se optar por clonar o repositório.
 
-### 1. Clonar o projeto
+### Opção A — Baixar a release (recomendado)
+
+1. Acesse a [página de releases](https://github.com/Souzas-Dev/souzas-desk/releases/latest) e baixe `SouzasDesk-vX.Y.Z.zip` e `SouzasDesk-vX.Y.Z.zip.sha256`.
+2. Confira a integridade do pacote. Os dois valores exibidos devem ser idênticos:
+
+```powershell
+(Get-FileHash .\SouzasDesk-v0.1.2.zip -Algorithm SHA256).Hash.ToLower()
+Get-Content .\SouzasDesk-v0.1.2.zip.sha256
+```
+
+3. Desbloqueie o zip e extraia:
+
+```powershell
+Unblock-File .\SouzasDesk-v0.1.2.zip
+Expand-Archive .\SouzasDesk-v0.1.2.zip -DestinationPath .\SouzasDesk
+cd .\SouzasDesk
+```
+
+> Arquivos baixados da internet recebem a marca *Mark-of-the-Web*. Com a política `RemoteSigned`, o Windows bloqueia scripts não assinados com essa marca. O `Unblock-File` remove a marca somente do arquivo indicado; execute-o apenas depois de conferir o SHA256 e revisar o conteúdo.
+
+### Opção B — Clonar o repositório
 
 ```powershell
 git clone https://github.com/Souzas-Dev/souzas-desk.git
 cd souzas-desk
 ```
 
-### 2. Conferir o PowerShell
+### Conferir o PowerShell
 
 ```powershell
 $PSVersionTable.PSVersion
 Get-ExecutionPolicy -List
 ```
 
-### 3. Iniciar a ferramenta
+### Iniciar a ferramenta
 
 ```powershell
 .\Start-SouzasDesk.ps1
+```
+
+Para gravar relatórios e logs em outra pasta:
+
+```powershell
+.\Start-SouzasDesk.ps1 -DataFolder 'D:\Suporte\SouzasDesk'
 ```
 
 Se a política de execução impedir o script, consulte o [guia de iniciantes](docs/INICIANTES.md). Não contorne políticas de segurança de computadores gerenciados.
@@ -107,7 +133,7 @@ Se a política de execução impedir o script, consulte o [guia de iniciantes](d
 
 ```text
 ================================================
-            SOUZAS DESK | v0.1.1
+            SOUZAS DESK | v0.1.2
           Windows Support Toolkit
                 By Souzas Dev
 ================================================
@@ -120,6 +146,7 @@ Se a política de execução impedir o script, consulte o [guia de iniciantes](d
 
 ------------------------------------------------
 Modo: diagnostico (sem alteracoes no Windows)
+Dados locais: %LOCALAPPDATA%\SouzasDesk
 
 Escolha uma opcao:
 ```
@@ -138,18 +165,24 @@ souzas-desk/
 |-- Start-SouzasDesk.ps1
 |
 |-- src/
+|   |-- SouzasDesk.psd1        (manifesto: fonte unica da versao)
 |   `-- Modules/
+|       |-- AppInfo.psm1
 |       |-- SystemInfo.psm1
 |       |-- NetworkInfo.psm1
 |       |-- Reporting.psm1
 |       |-- Audit.psm1
 |       `-- MenuAction.psm1
 |
+|-- build/
+|   `-- New-SDPackage.ps1      (gera zip + SHA256)
+|
 |-- tests/
 |   |-- Smoke.Tests.ps1
 |   |-- Action.Tests.ps1
 |   |-- Audit.Integration.Tests.ps1
 |   |-- Resilience.Tests.ps1
+|   |-- Version.Tests.ps1
 |   `-- Lint.Tests.ps1
 |
 |-- docs/
@@ -161,11 +194,12 @@ souzas-desk/
 |   `-- GIT-GITHUB.md
 |
 |-- CHANGELOG.md
+|-- NOTICE
 |-- .gitignore
 `-- README.md
 ```
 
-Cada módulo possui uma responsabilidade específica, facilitando manutenção, testes e expansão da ferramenta.
+Cada módulo possui uma responsabilidade específica, facilitando manutenção, testes e expansão da ferramenta. O manifesto `src/SouzasDesk.psd1` carrega todos os módulos e define a versão exibida no menu e gravada nos relatórios.
 
 ---
 
@@ -178,14 +212,17 @@ O Souzas Desk possui testes automatizados para Windows PowerShell 5.1.
 .\tests\Audit.Integration.Tests.ps1
 .\tests\Resilience.Tests.ps1
 .\tests\Smoke.Tests.ps1
+.\tests\Version.Tests.ps1
 .\tests\Lint.Tests.ps1
 ```
 
 O teste de lint requer PSScriptAnalyzer 1.25.0.
 
 Os testes verificam a execucao das acoes, auditoria CSV real,
-validacao de entradas, falhas de armazenamento, sintaxe e
-qualidade estatica do PowerShell.
+validacao de entradas, falhas de armazenamento, sintaxe,
+qualidade estatica do PowerShell e a sincronizacao da versao
+entre manifesto, README, CHANGELOG e ROADMAP. Nenhum teste
+grava arquivos dentro do repositorio.
 
 **Validacao manual:** as opcoes 1 a 4 do menu foram executadas
 com sucesso em Windows 10 Pro, build 19045, em 2026-11-19.
@@ -208,7 +245,9 @@ A versão atual foi projetada para operar sem privilégios administrativos e sem
 - Armazena os logs localmente.
 - Omite IP, hostname e usuário dos relatórios JSON.
 
-Os arquivos gerados ficam no diretório `data/`, excluído do versionamento pelo `.gitignore`.
+Os arquivos gerados ficam em `%LOCALAPPDATA%\SouzasDesk` (`reports\` e `logs\`), fora da pasta do código e gravável por usuário comum. É possível escolher outra pasta com `-DataFolder`.
+
+> **Atualizando da v0.1.1 ou anterior:** essas versões gravavam em `data\` dentro da pasta do projeto. Os arquivos antigos não são movidos automaticamente; copie-os manualmente se quiser mantê-los juntos.
 
 > Os relatórios ainda podem conter características técnicas do computador. Revise os dados antes de compartilhar. Em ambientes corporativos, obtenha autorização antes de executar a ferramenta.
 
@@ -222,6 +261,7 @@ Consulte a [política de segurança](docs/SEGURANCA.md).
 |---|---|---|
 | v0.1 | Estrutura modular, diagnóstico básico e documentação | Implementada |
 | v0.1.1 | Melhorias de estabilidade, erros e testes | Implementada |
+| v0.1.2 | Versão centralizada, dados em LOCALAPPDATA e releases empacotadas | Implementada |
 | v0.2 | Diagnósticos ampliados de rede, drivers e impressoras | Planejada |
 | v0.3 | Assistentes de reparo com confirmação e segurança | Planejada |
 | v0.4 | Interface gráfica para Windows | Planejada |
@@ -241,6 +281,12 @@ Acompanhe as próximas entregas no [roadmap técnico](docs/ROADMAP.md).
 | [Roadmap](docs/ROADMAP.md) | Planejamento das próximas versões |
 | [Diário de desenvolvimento](docs/DEVLOG.md) | Decisões e evolução técnica |
 | [Git e GitHub](docs/GIT-GITHUB.md) | Comandos de versionamento |
+
+---
+
+## 📦 Publicação de versões
+
+A versão é definida somente em `ModuleVersion` no arquivo `src/SouzasDesk.psd1`. Ao enviar uma tag `vX.Y.Z`, o workflow de release executa o CI, confere se a tag corresponde ao manifesto, gera o zip com SHA256 e publica a release com as notas do CHANGELOG. O passo a passo está no [guia Git e GitHub](docs/GIT-GITHUB.md#9-publicar-uma-nova-versão).
 
 ---
 

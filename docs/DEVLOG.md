@@ -97,6 +97,40 @@ A definicao da licenca de redistribuicao permanece pendente.
 
 ---
 
+## 2026-11-30 — Distribuição e versão centralizada (v0.1.2)
+
+### Objetivo
+
+Aplicar as melhorias de alta prioridade da avaliação técnica: versão em fonte única, pasta de dados gravável por usuário comum e releases com pacote verificável.
+
+### Decisões técnicas
+
+| Decisão | Justificativa |
+|---|---|
+| Manifesto `src/SouzasDesk.psd1` | `ModuleVersion` passa a ser a única fonte da versão; menu e relatório leem por `Get-SDVersion` |
+| `%LOCALAPPDATA%\SouzasDesk` | Gravável sem administrador e separado do código, inclusive se instalado em `Program Files` |
+| Parâmetro `-DataFolder` | Permite pasta alternativa sem alterar código |
+| Imports explícitos entre módulos | Remove dependência implícita de `MenuAction` em `Audit` |
+| Zip + SHA256 por tag | Download sem Git e verificação de integridade antes do `Unblock-File` |
+| `Version.Tests.ps1` | Impede divergência de versão entre manifesto, README, CHANGELOG e ROADMAP |
+
+### Licenciamento
+
+A inclusão de um arquivo `LICENSE` foi mantida fora desta versão: o requisito de crédito visível `By Souzas Dev` não é atendido por MIT/Apache-2.0 e depende de revisão jurídica (Issue #11).
+
+### Validação
+
+- Testes locais executados no Windows PowerShell 5.1 (Windows 10 Pro, build 19045): Action, Smoke, Audit.Integration, Resilience e Version — PASSOU.
+- Pacote gerado localmente e SHA256 conferido.
+- Menu iniciado e encerrado com a opção 0, exibindo v0.1.2 e a pasta de dados.
+- Lint (PSScriptAnalyzer) e execução completa conferidos no GitHub Actions.
+
+### Próximos passos
+
+- Rotação de logs, Pester 5 e compatibilidade com PowerShell 7.
+
+---
+
 ## Modelo para novas sessões
 
 Copie esta estrutura sempre que registrar uma sessão real de desenvolvimento:
