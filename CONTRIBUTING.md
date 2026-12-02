@@ -11,6 +11,9 @@ Obrigado pelo interesse em contribuir com o Souzas Desk.
 5. Revise o diff antes de publicar.
 6. Abra um Pull Request para a branch main.
 
+Sessões com assistentes de IA seguem as regras resumidas
+em `CLAUDE.md`, na raiz do repositório.
+
 ## Padrão de commits
 
 Utilizamos mensagens descritivas:

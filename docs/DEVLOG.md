@@ -160,6 +160,27 @@ Definir a licença antes de publicar a release v0.1.2, permitindo uso, modifica�
 
 ---
 
+## 2026-12-02 — Regras do projeto em CLAUDE.md (Issue #26)
+
+### Objetivo
+
+Reunir em um único arquivo as regras que valem em toda sessão com assistente de IA, para que não dependam do histórico de conversas.
+
+### Decisões técnicas
+
+| Decisão | Justificativa |
+|---|---|
+| `CLAUDE.md` na raiz | Arquivo lido automaticamente pelo Claude Code ao iniciar uma sessão no repositório |
+| Resumo com links para os documentos | Evita duplicar CONTRIBUTING, ARQUITETURA e GIT-GITHUB, que continuam sendo a referência |
+| Prefixo `release/` na lista de branches | O processo de release já usava `release/vX.Y.Z`, mas o prefixo não estava listado |
+| Autorização apenas para ações críticas | Merge, tags, exclusões, configurações do repositório e publicação de release exigem confirmação; Issue, branch, commits e PR seguem o fluxo normal |
+
+### Validação
+
+Testes executados localmente no Windows PowerShell 5.1; resultado registrado no PR.
+
+---
+
 ## Modelo para novas sessões
 
 Copie esta estrutura sempre que registrar uma sessão real de desenvolvimento:
