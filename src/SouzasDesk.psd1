@@ -1,4 +1,7 @@
-﻿@{
+﻿# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Eduardo Souza (Souzas Dev) - By Souzas Dev
+# Licenca GPLv3 com termos adicionais (Secao 7). Veja LICENSE e NOTICE.
+@{
     # Fonte unica da versao do Souzas Desk.
     # Ao publicar uma nova versao, altere somente ModuleVersion
     # e registre a entrada correspondente no CHANGELOG.md.
@@ -7,7 +10,7 @@
     GUID                 = '80602862-435f-4581-8ed6-b079b6e2032d'
     Author               = 'Souzas Dev'
     CompanyName          = 'Souzas Dev'
-    Copyright            = '(c) 2026 Souzas Dev. Licenciamento em definicao (Issue #11).'
+    Copyright            = '(c) 2026 Eduardo Souza (Souzas Dev). GPL-3.0-only com termos adicionais (Secao 7). By Souzas Dev.'
     Description          = 'Souzas Desk - Windows Support Toolkit. Diagnosticos locais de leitura para Windows.'
 
     PowerShellVersion    = '5.1'
@@ -25,6 +28,7 @@
     FunctionsToExport    = @(
         'Get-SDVersion',
         'Get-SDDefaultDataFolder',
+        'Get-SDLegalNotice',
         'Get-SDSystemInfo',
         'Get-SDNetworkInfo',
         'Test-SDConnectivity',
@@ -41,6 +45,7 @@
         PSData = @{
             Tags         = @('Windows', 'Diagnostics', 'Support', 'Toolkit')
             ProjectUri   = 'https://github.com/Souzas-Dev/souzas-desk'
+            LicenseUri   = 'https://github.com/Souzas-Dev/souzas-desk/blob/main/LICENSE'
             ReleaseNotes = 'https://github.com/Souzas-Dev/souzas-desk/blob/main/CHANGELOG.md'
         }
     }

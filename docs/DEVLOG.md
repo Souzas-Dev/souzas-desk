@@ -116,7 +116,7 @@ Aplicar as melhorias de alta prioridade da avaliação técnica: versão em font
 
 ### Licenciamento
 
-A inclusão de um arquivo `LICENSE` foi mantida fora desta versão: o requisito de crédito visível `By Souzas Dev` não é atendido por MIT/Apache-2.0 e depende de revisão jurídica (Issue #11).
+A inclusão de um arquivo `LICENSE` foi mantida fora do PR #18: o requisito de crédito visível `By Souzas Dev` não é atendido por MIT/Apache-2.0 e dependia de uma decisão própria (Issue #11). A decisão está registrada na sessão de 2026-12-02.
 
 ### Validação
 
@@ -128,6 +128,35 @@ A inclusão de um arquivo `LICENSE` foi mantida fora desta versão: o requisito 
 ### Próximos passos
 
 - Rotação de logs, Pester 5 e compatibilidade com PowerShell 7.
+
+---
+
+## 2026-12-02 — Licenciamento GPLv3 com termos adicionais (Issue #11)
+
+### Objetivo
+
+Definir a licença antes de publicar a release v0.1.2, permitindo uso, modificação e comercialização por terceiros com preservação do crédito visível `By Souzas Dev`.
+
+### Decisões técnicas
+
+| Decisão | Justificativa |
+|---|---|
+| GNU GPLv3 (`GPL-3.0-only`) | Licença padrão e reconhecida; a Seção 7(b) permite exigir a preservação de atribuição nos avisos legais exibidos pela interface (Seção 5(d)) |
+| Termos adicionais 7(b), 7(c) e 7(e) no `NOTICE` | Crédito visível obrigatório, versões modificadas identificadas e nenhum direito sobre nome/marca |
+| `-only` em vez de `-or-later` | Evita que versões futuras da GPL alterem as regras sobre os termos adicionais sem decisão do autor |
+| Texto da GPLv3 sem alterações em `LICENSE` | Mantém o texto oficial e a detecção automática pelo GitHub; os termos adicionais ficam separados |
+| `Get-SDLegalNotice` no rodapé do menu | O próprio aplicativo exibe os Avisos Legais Apropriados que a licença exige preservar |
+| Alternativas descartadas | MIT/Apache-2.0 não garantem crédito na interface; licença personalizada não seria open source reconhecida e exigiria redação jurídica própria |
+
+### Validação
+
+- `License.Tests.ps1`: confere `LICENSE`, termos do `NOTICE`, avisos do menu e cabeçalhos SPDX.
+- CI confere que o pacote zip contém `LICENSE` e `NOTICE`.
+
+### Limitações
+
+- Os termos adicionais não passaram por revisão jurídica; recomendada antes de uso comercial relevante.
+- A exigência de atribuição depende de os avisos legais continuarem sendo exibidos pela interface em versões futuras (inclusive na interface gráfica planejada).
 
 ---
 

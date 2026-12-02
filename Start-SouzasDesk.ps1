@@ -1,4 +1,7 @@
 ﻿#Requires -Version 5.1
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Eduardo Souza (Souzas Dev) - By Souzas Dev
+# Licenca GPLv3 com termos adicionais (Secao 7). Veja LICENSE e NOTICE.
 <#
 .SYNOPSIS
     Souzas Desk - menu de diagnosticos para Windows.
@@ -28,6 +31,7 @@ $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Import-Module -Name (Join-Path $ProjectRoot 'src\SouzasDesk.psd1') -Force -ErrorAction Stop
 
 $AppVersion = Get-SDVersion
+$LegalNotice = Get-SDLegalNotice
 if ([string]::IsNullOrWhiteSpace($DataFolder)) {
     $DataFolder = Get-SDDefaultDataFolder
 }
@@ -47,6 +51,10 @@ function Show-SDMenu {
     Write-Host '------------------------------------------------'
     Write-Host 'Modo: diagnostico (sem alteracoes no Windows)' -ForegroundColor Green
     Write-Host ('Dados locais: {0}' -f $DataFolder) -ForegroundColor DarkGray
+    Write-Host '------------------------------------------------'
+    foreach ($Line in $LegalNotice) {
+        Write-Host $Line -ForegroundColor DarkGray
+    }
     Write-Host ''
 }
 

@@ -1,4 +1,7 @@
-﻿<#
+﻿# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Eduardo Souza (Souzas Dev) - By Souzas Dev
+# Licenca GPLv3 com termos adicionais (Secao 7). Veja LICENSE e NOTICE.
+<#
 .SYNOPSIS
     Consulta dados das interfaces de rede e testa ping opcional.
 #>

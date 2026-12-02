@@ -8,7 +8,7 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
-## [0.1.2] - 2026-11-30
+## [0.1.2] - 2026-12-02
 
 ### Adicionado
 
@@ -20,6 +20,10 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 - Workflow `release.yml`: publica a release ao enviar uma tag `vX.Y.Z`, apos o CI.
 - Teste `Version.Tests.ps1`: valida o manifesto e a sincronizacao da versao com README, CHANGELOG e ROADMAP.
 - Instrucoes de download, verificacao SHA256 e `Unblock-File` no README.
+- Licenca GNU GPLv3 (`GPL-3.0-only`) no arquivo `LICENSE`, com termos adicionais da Secao 7 no `NOTICE`: atribuicao visivel `By Souzas Dev` (7b), identificacao de versoes modificadas (7c) e nomes/marca (7e) (#11).
+- Funcao `Get-SDLegalNotice` e avisos legais (autoria, licenca e ausencia de garantia) no rodape do menu.
+- Cabecalhos `SPDX-License-Identifier` e copyright nos scripts e modulos.
+- Teste `License.Tests.ps1` e verificacao de `LICENSE`/`NOTICE` dentro do pacote no CI.
 
 ### Modificado
 
@@ -36,7 +40,6 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ### Limitacoes
 
-- Licenciamento de redistribuicao ainda em definicao (Issue #11); o pacote nao inclui arquivo `LICENSE`.
 - Scripts ainda nao possuem assinatura digital (Authenticode).
 
 ---

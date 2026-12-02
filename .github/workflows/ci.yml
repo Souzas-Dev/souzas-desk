@@ -61,6 +61,12 @@ jobs:
           & .\tests\Version.Tests.ps1
           if (-not $?) { exit 1 }
 
+      - name: Testar licenca e avisos legais
+        shell: powershell
+        run: |
+          & .\tests\License.Tests.ps1
+          if (-not $?) { exit 1 }
+
       - name: Testar geracao do pacote
         shell: powershell
         run: |
@@ -69,6 +75,12 @@ jobs:
           if (-not (Test-Path -LiteralPath $Pkg.ZipPath)) { throw 'Zip nao gerado.' }
           $Hash = (Get-FileHash -LiteralPath $Pkg.ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
           if ((Get-Content -LiteralPath $Pkg.HashPath -Raw) -notmatch $Hash) { throw 'SHA256 divergente.' }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $Zip = [System.IO.Compression.ZipFile]::OpenRead($Pkg.ZipPath)
+          try { $Nomes = @($Zip.Entries | ForEach-Object { $_.FullName }) } finally { $Zip.Dispose() }
+          foreach ($Obrigatorio in @('LICENSE', 'NOTICE')) {
+            if ($Nomes -notcontains $Obrigatorio) { throw "Pacote sem $Obrigatorio." }
+          }
 
       - name: Instalar PSScriptAnalyzer
         shell: powershell
