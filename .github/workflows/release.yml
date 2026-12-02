@@ -55,29 +55,8 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
         run: |
           $Version = $env:TAG_NAME.TrimStart('v')
-          $Lines = Get-Content -LiteralPath .\CHANGELOG.md -Encoding UTF8
-          $Start = -1
-          for ($i = 0; $i -lt $Lines.Count; $i++) {
-            if ($Lines[$i] -like "## [$Version]*") { $Start = $i + 1; break }
-          }
-          if ($Start -lt 0) { throw "CHANGELOG sem entrada para $Version." }
-          $Notes = New-Object System.Collections.Generic.List[string]
-          for ($i = $Start; $i -lt $Lines.Count; $i++) {
-            if ($Lines[$i] -match '^## \[') { break }
-            if ($Lines[$i] -eq '---') { continue }
-            $Notes.Add($Lines[$i])
-          }
-          $Notes.Add('')
-          $Notes.Add('### Verificacao do download')
-          $Notes.Add('')
-          $Notes.Add('Compare o SHA256 do zip com o arquivo `.sha256` publicado e desbloqueie os arquivos antes de executar. Instrucoes no README.')
-          $Notes.Add('')
-          $Notes.Add('### Licenciamento')
-          $Notes.Add('')
-          $Notes.Add('Licenciado sob a GNU GPLv3 (GPL-3.0-only) com termos adicionais da Secao 7: obras derivadas com interface interativa devem preservar a atribuicao By Souzas Dev nos avisos legais exibidos. Uso comercial, modificacao e redistribuicao sao permitidos nessas condicoes. Veja LICENSE e NOTICE no pacote.')
-          $Notes.Add('')
-          $Notes.Add('Projeto original: Souzas Dev.')
-          [System.IO.File]::WriteAllLines("$env:RUNNER_TEMP\notes.md", $Notes, (New-Object System.Text.UTF8Encoding($false)))
+          $Notes = @(& .\build\Get-SDReleaseNotes.ps1 -Version $Version)
+          [System.IO.File]::WriteAllLines("$env:RUNNER_TEMP\notes.md", [string[]]$Notes, (New-Object System.Text.UTF8Encoding($false)))
 
       - name: Publicar release
         shell: powershell
