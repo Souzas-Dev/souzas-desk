@@ -35,6 +35,10 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 - PSScriptAnalyzer passa a analisar tambem o manifesto e o script de build.
 - CI: cache do PSScriptAnalyzer com verificacao de versao e assinatura digital, limite de 4 min com nova tentativa na instalacao e cancelamento de execucoes antigas do mesmo PR.
 
+### Corrigido
+
+- Workflow de release: a extracao das notas do CHANGELOG nao encontrava a versao porque `-like` trata `[X.Y.Z]` como curinga. A logica foi movida para `build/Get-SDReleaseNotes.ps1`, com comparacao literal, e passou a ser testada em todo PR por `ReleaseNotes.Tests.ps1` (#24).
+
 ### Migracao
 
 - Arquivos gerados por versoes anteriores em `data\` (na pasta do projeto) nao sao movidos automaticamente. Copie-os para `%LOCALAPPDATA%\SouzasDesk` se quiser mante-los juntos.

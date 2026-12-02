@@ -28,12 +28,15 @@ souzas-desk/
 |       `-- MenuAction.psm1
 |
 |-- build/
-|   `-- New-SDPackage.ps1
+|   |-- New-SDPackage.ps1
+|   `-- Get-SDReleaseNotes.ps1
 |
 |-- tests/
 |   |-- Action.Tests.ps1
 |   |-- Audit.Integration.Tests.ps1
+|   |-- License.Tests.ps1
 |   |-- Lint.Tests.ps1
+|   |-- ReleaseNotes.Tests.ps1
 |   |-- Resilience.Tests.ps1
 |   |-- Smoke.Tests.ps1
 |   `-- Version.Tests.ps1
@@ -97,7 +100,8 @@ O menu principal importa o manifesto, que carrega todos os módulos, e coordena 
 | `Audit.psm1` | Registrar eventos locais |
 | `MenuAction.psm1` | Executar uma ação e registrar o status, separando erros de diagnóstico e de auditoria |
 | `New-SDPackage.ps1` | Gerar o pacote zip e o SHA256 da versão |
-| `tests/*.Tests.ps1` | Verificar ações, auditoria, resiliência, versão, sintaxe e lint |
+| `Get-SDReleaseNotes.ps1` | Extrair do CHANGELOG as notas da release da versão |
+| `tests/*.Tests.ps1` | Verificar ações, auditoria, resiliência, versão, licença, notas de release, sintaxe e lint |
 
 ## 5. Contratos das funções
 

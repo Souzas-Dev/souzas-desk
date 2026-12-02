@@ -32,6 +32,7 @@ Execute no Windows PowerShell 5.1:
     .\tests\Smoke.Tests.ps1
     .\tests\Version.Tests.ps1
     .\tests\License.Tests.ps1
+    .\tests\ReleaseNotes.Tests.ps1
     .\tests\Lint.Tests.ps1
 
 O teste de lint requer PSScriptAnalyzer 1.25.0.

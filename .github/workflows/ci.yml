@@ -76,6 +76,12 @@ jobs:
           & .\tests\License.Tests.ps1
           if (-not $?) { exit 1 }
 
+      - name: Testar notas de release
+        shell: powershell
+        run: |
+          & .\tests\ReleaseNotes.Tests.ps1
+          if (-not $?) { exit 1 }
+
       - name: Testar geracao do pacote
         shell: powershell
         run: |
