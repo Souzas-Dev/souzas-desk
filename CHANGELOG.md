@@ -33,6 +33,7 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 - O teste de fumaca usa pasta temporaria e nao grava mais em `data/` no repositorio.
 - O CI pode ser reutilizado pelo workflow de release e tambem valida o empacotamento.
 - PSScriptAnalyzer passa a analisar tambem o manifesto e o script de build.
+- CI: cache do PSScriptAnalyzer com verificacao de versao e assinatura digital, limite de 4 min com nova tentativa na instalacao e cancelamento de execucoes antigas do mesmo PR.
 
 ### Migracao
 
