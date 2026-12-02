@@ -74,7 +74,7 @@ jobs:
           $Notes.Add('')
           $Notes.Add('### Licenciamento')
           $Notes.Add('')
-          $Notes.Add('A licenca de reutilizacao, modificacao e comercializacao ainda esta em definicao na Issue #11. Esta release nao concede autorizacao geral de redistribuicao ou comercializacao por terceiros.')
+          $Notes.Add('Licenciado sob a GNU GPLv3 (GPL-3.0-only) com termos adicionais da Secao 7: obras derivadas com interface interativa devem preservar a atribuicao By Souzas Dev nos avisos legais exibidos. Uso comercial, modificacao e redistribuicao sao permitidos nessas condicoes. Veja LICENSE e NOTICE no pacote.')
           $Notes.Add('')
           $Notes.Add('Projeto original: Souzas Dev.')
           [System.IO.File]::WriteAllLines("$env:RUNNER_TEMP\notes.md", $Notes, (New-Object System.Text.UTF8Encoding($false)))
