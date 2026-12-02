@@ -2,13 +2,93 @@ Souzas Desk - Windows Support Toolkit
 
 By Souzas Dev
 
-Projeto original: Souzas Dev
+Copyright (C) 2026 Eduardo Souza (Souzas Dev)
 Repositorio oficial: https://github.com/Souzas-Dev/souzas-desk
-Ano de publicacao: 2026
+SPDX-License-Identifier: GPL-3.0-only
 
-Este arquivo registra a atribuicao do projeto original.
-Nao constitui uma licenca de software nem concede direitos
-de uso, modificacao ou redistribuicao.
+================================================================
+LICENCA
+================================================================
 
-A escolha de uma licenca que discipline a preservacao da
-atribuicao visivel por terceiros ainda esta em analise.
+Este programa e software livre: voce pode redistribui-lo e/ou
+modifica-lo sob os termos da GNU General Public License, versao 3,
+publicada pela Free Software Foundation, acrescida dos termos
+adicionais abaixo, permitidos pela Secao 7 da licenca.
+
+Este programa e distribuido na esperanca de que seja util, mas SEM
+QUALQUER GARANTIA; sem mesmo a garantia implicita de
+COMERCIALIZACAO ou de ADEQUACAO A UM PROPOSITO ESPECIFICO.
+Consulte a GNU General Public License para mais detalhes.
+
+O texto integral da licenca esta no arquivo LICENSE. Se ele nao
+acompanhar esta copia, consulte <https://www.gnu.org/licenses/>.
+
+O uso comercial, a modificacao e a redistribuicao, inclusive a
+venda de copias, sao permitidos nas condicoes da GPLv3 e dos termos
+adicionais abaixo.
+
+================================================================
+TERMOS ADICIONAIS (GPLv3, Secao 7)
+================================================================
+
+Os termos a seguir complementam a GNU GPL versao 3 e se aplicam a
+este programa e a qualquer obra baseada nele.
+
+1. Atribuicao visivel - Secao 7(b)
+
+   Qualquer copia, versao modificada ou obra baseada no Souzas Desk
+   que possua interface de usuario interativa (de terminal, grafica
+   ou de outro tipo) deve preservar a atribuicao de autoria
+
+       By Souzas Dev
+
+   nos Avisos Legais Apropriados ("Appropriate Legal Notices")
+   exibidos por essa interface, conforme a Secao 5(d) da licenca.
+   A atribuicao deve permanecer legivel, sem alteracao do texto e
+   acessivel ao usuario sem esforco desproporcional.
+
+   A atribuicao tambem deve ser preservada neste arquivo NOTICE e
+   nos avisos de copyright do codigo-fonte.
+
+2. Identificacao de versoes modificadas - Secao 7(c)
+
+   Versoes modificadas devem ser identificadas de forma razoavel
+   como diferentes da versao original e nao podem ser apresentadas
+   como a versao original publicada por Souzas Dev.
+
+3. Nome e marca - Secao 7(e)
+
+   Esta licenca nao concede direito de usar o nome "Souzas Dev" ou
+   "Souzas Desk" como marca, nem para indicar endosso ou promover
+   versoes modificadas, exceto na atribuicao exigida no item 1 e na
+   descricao factual da origem do programa.
+
+================================================================
+ENGLISH VERSION (for reference)
+================================================================
+
+This program is free software: you can redistribute it and/or
+modify it under the terms of the GNU General Public License,
+version 3, as published by the Free Software Foundation, with the
+following additional terms under Section 7:
+
+1. Section 7(b): any copy, modified version or work based on
+   Souzas Desk that has an interactive user interface must preserve
+   the author attribution "By Souzas Dev" in the Appropriate Legal
+   Notices displayed by that interface (Section 5(d)), legibly and
+   unaltered. The attribution must also be kept in this NOTICE file
+   and in the source code copyright notices.
+
+2. Section 7(c): modified versions must be reasonably marked as
+   different from the original and must not be presented as the
+   original version published by Souzas Dev.
+
+3. Section 7(e): no rights are granted to use the names
+   "Souzas Dev" or "Souzas Desk" as trademarks or to endorse or
+   promote modified versions, except for the attribution required
+   by item 1 and factual statements about the program's origin.
+
+This program is distributed WITHOUT ANY WARRANTY. See the LICENSE
+file for the full license text. In case of divergence between the
+Portuguese and English versions of these additional terms, the
+Portuguese version prevails.

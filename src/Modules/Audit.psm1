@@ -1,4 +1,7 @@
-﻿<#
+﻿# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Eduardo Souza (Souzas Dev) - By Souzas Dev
+# Licenca GPLv3 com termos adicionais (Secao 7). Veja LICENSE e NOTICE.
+<#
 .SYNOPSIS
     Registra somente o codigo da acao, status e horario (sem dados de usuario/rede).
 #>
