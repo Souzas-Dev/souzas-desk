@@ -48,11 +48,12 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 - [x] Gerar pacote zip com SHA256.
 - [x] Publicar releases automaticamente a partir de tags.
 - [x] Testar a sincronização da versão na documentação.
+- [x] Definir licença de redistribuição: GPLv3 com termos adicionais da Seção 7 (Issue #11).
 
 ### Pendências para versões futuras
 
 - [ ] Melhorar gerenciamento de logs (rotação e retenção).
-- [ ] Definir licença de redistribuição (Issue #11).
+- [ ] Revisão jurídica dos termos adicionais da licença.
 - [ ] Migrar testes para Pester 5 com mocks.
 - [ ] Validar também no PowerShell 7.
 - [ ] Assinar scripts com Authenticode.

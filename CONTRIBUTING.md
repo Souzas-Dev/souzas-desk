@@ -31,6 +31,7 @@ Execute no Windows PowerShell 5.1:
     .\tests\Resilience.Tests.ps1
     .\tests\Smoke.Tests.ps1
     .\tests\Version.Tests.ps1
+    .\tests\License.Tests.ps1
     .\tests\Lint.Tests.ps1
 
 O teste de lint requer PSScriptAnalyzer 1.25.0.
@@ -53,6 +54,17 @@ Ao preparar uma nova versão, atualize no mesmo PR:
 
 O `Version.Tests.ps1` falha se algum desses pontos
 divergir. A publicação é descrita em docs/GIT-GITHUB.md.
+
+## Licença das contribuições
+
+O projeto é licenciado sob a GNU GPLv3 (`GPL-3.0-only`) com
+os termos adicionais descritos no `NOTICE`. Ao enviar uma
+contribuição, você concorda que ela seja distribuída sob
+essas mesmas condições.
+
+Não remova nem altere a atribuição `By Souzas Dev`, os
+avisos legais do menu (`Get-SDLegalNotice`) ou os
+cabeçalhos `SPDX-License-Identifier` dos arquivos.
 
 ## Segurança
 

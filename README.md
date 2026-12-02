@@ -10,6 +10,8 @@
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows)
 ![Status](https://img.shields.io/badge/Status-MVP-orange)
+![License](https://img.shields.io/badge/License-GPLv3-green)
+[![CI](https://github.com/Souzas-Dev/souzas-desk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Souzas-Dev/souzas-desk/actions/workflows/ci.yml)
 
 **By Souzas Dev**
 
@@ -147,6 +149,10 @@ Se a política de execução impedir o script, consulte o [guia de iniciantes](d
 ------------------------------------------------
 Modo: diagnostico (sem alteracoes no Windows)
 Dados locais: %LOCALAPPDATA%\SouzasDesk
+------------------------------------------------
+By Souzas Dev | Copyright (C) 2026 Eduardo Souza
+Software livre sob a GNU GPLv3 com termos adicionais.
+SEM QUALQUER GARANTIA. Veja os arquivos LICENSE e NOTICE.
 
 Escolha uma opcao:
 ```
@@ -183,6 +189,7 @@ souzas-desk/
 |   |-- Audit.Integration.Tests.ps1
 |   |-- Resilience.Tests.ps1
 |   |-- Version.Tests.ps1
+|   |-- License.Tests.ps1
 |   `-- Lint.Tests.ps1
 |
 |-- docs/
@@ -194,7 +201,8 @@ souzas-desk/
 |   `-- GIT-GITHUB.md
 |
 |-- CHANGELOG.md
-|-- NOTICE
+|-- LICENSE                    (GNU GPLv3)
+|-- NOTICE                     (autoria e termos adicionais)
 |-- .gitignore
 `-- README.md
 ```
@@ -213,6 +221,7 @@ O Souzas Desk possui testes automatizados para Windows PowerShell 5.1.
 .\tests\Resilience.Tests.ps1
 .\tests\Smoke.Tests.ps1
 .\tests\Version.Tests.ps1
+.\tests\License.Tests.ps1
 .\tests\Lint.Tests.ps1
 ```
 
@@ -300,9 +309,18 @@ Antes de contribuir, consulte a documentação e evite incluir dados sensíveis,
 
 ## 📄 Licença
 
-O aplicativo exibe o crédito de autoria **`By Souzas Dev`** no menu principal. Consulte o arquivo [NOTICE](NOTICE) para a atribuição do projeto original.
+O Souzas Desk é software livre, licenciado sob a **GNU General Public License v3.0** (`GPL-3.0-only`), com termos adicionais permitidos pela Seção 7 da licença.
 
-**Licenciamento em definição:** ainda não há um arquivo `LICENSE`. O `NOTICE` informa a autoria, mas não concede direitos de uso, modificação ou redistribuição por si só. A condição de preservação do crédito visível em versões distribuídas por terceiros dependerá da licença escolhida e de revisão jurídica.
+**Você pode:** usar, estudar, modificar, redistribuir e vender cópias, inclusive de versões modificadas.
+
+**Condições principais:**
+
+- Manter a mesma licença e disponibilizar o código-fonte ao distribuir (GPLv3).
+- **Preservar a atribuição `By Souzas Dev`** nos avisos legais exibidos pela interface do aplicativo, seja de terminal ou gráfica (termo adicional, Seção 7(b)).
+- Identificar versões modificadas como diferentes da original (Seção 7(c)).
+- Não usar os nomes "Souzas Dev" ou "Souzas Desk" como marca ou endosso de versões modificadas (Seção 7(e)).
+
+O software é fornecido **sem qualquer garantia**. Consulte o texto integral em [LICENSE](LICENSE) e os termos adicionais em [NOTICE](NOTICE).
 
 ---
 
