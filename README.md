@@ -332,8 +332,6 @@ O software é fornecido **sem qualquer garantia**. Consulte o texto integral em 
 
 *Da ideia ao código. Do código à nuvem.*
 
-Tecnologia • Automação • Infraestrutura • Cloud
-
 [GitHub](https://github.com/Souzas-Dev) |
 [Repositório](https://github.com/Souzas-Dev/souzas-desk)
 
