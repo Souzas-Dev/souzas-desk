@@ -95,7 +95,7 @@ jobs:
       # (1,5 a 2,7 min, ~75% do job). O cache guarda a versao fixada.
       - name: Restaurar cache do PSScriptAnalyzer
         id: pssa-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~\Documents\WindowsPowerShell\Modules\PSScriptAnalyzer\${{ env.PSSA_VERSION }}
           key: pssa-${{ env.PSSA_VERSION }}-${{ runner.os }}-${{ runner.arch }}
@@ -126,8 +126,9 @@ jobs:
           }
           Install-Module -Name PSScriptAnalyzer -RequiredVersion $env:PSSA_VERSION -Scope CurrentUser -Repository PSGallery -Force -ErrorAction Stop
 
-      # Vale para modulo vindo do cache ou da Gallery: versao exata e
-      # bibliotecas com assinatura digital valida da Microsoft.
+      # Vale para modulo vindo do cache ou da Gallery: versao exata, todas as
+      # DLLs com assinatura valida e as DLLs do ScriptAnalyzer assinadas pela
+      # Microsoft (dependencias como Newtonsoft.Json tem outro assinante).
       - name: Verificar integridade do PSScriptAnalyzer
         shell: powershell
         run: |
@@ -136,12 +137,20 @@ jobs:
           if (-not $Mod) { throw "PSScriptAnalyzer $env:PSSA_VERSION nao encontrado." }
           $Dlls = @(Get-ChildItem -LiteralPath $Mod.ModuleBase -Recurse -Filter '*.dll')
           if ($Dlls.Count -eq 0) { throw 'Nenhuma DLL encontrada no modulo.' }
+          $Microsoft = 0
           foreach ($Dll in $Dlls) {
             $Sig = Get-AuthenticodeSignature -LiteralPath $Dll.FullName
-            if ($Sig.Status -ne 'Valid' -or $Sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+            if ($Sig.Status -ne 'Valid') {
               throw ('Assinatura invalida em {0}: {1}' -f $Dll.Name, $Sig.Status)
             }
+            if ($Dll.Name -like 'Microsoft.Windows.PowerShell.ScriptAnalyzer*') {
+              if ($Sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+                throw ('{0} nao foi assinada pela Microsoft: {1}' -f $Dll.Name, $Sig.SignerCertificate.Subject)
+              }
+              $Microsoft++
+            }
           }
+          if ($Microsoft -eq 0) { throw 'DLL principal do ScriptAnalyzer nao encontrada.' }
           Write-Host ("PSScriptAnalyzer {0} OK ({1} DLLs assinadas). Cache: {2}" -f $Mod.Version, $Dlls.Count, '${{ steps.pssa-cache.outputs.cache-hit }}')
 
       - name: Executar PSScriptAnalyzer
