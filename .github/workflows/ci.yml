@@ -11,6 +11,15 @@ on:
 permissions:
   contents: read
 
+# Em PRs, um push novo cancela a execucao anterior do mesmo PR.
+# Na main, em tags (workflow_call) e em execucoes manuais nada e cancelado.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PSSA_VERSION: '1.25.0'
+
 jobs:
   smoke-tests:
     name: PowerShell 5.1 - Quality Checks
@@ -82,14 +91,58 @@ jobs:
             if ($Nomes -notcontains $Obrigatorio) { throw "Pacote sem $Obrigatorio." }
           }
 
+      # O PSScriptAnalyzer era baixado da PowerShell Gallery em toda execucao
+      # (1,5 a 2,7 min, ~75% do job). O cache guarda a versao fixada.
+      - name: Restaurar cache do PSScriptAnalyzer
+        id: pssa-cache
+        uses: actions/cache@v4
+        with:
+          path: ~\Documents\WindowsPowerShell\Modules\PSScriptAnalyzer\${{ env.PSSA_VERSION }}
+          key: pssa-${{ env.PSSA_VERSION }}-${{ runner.os }}-${{ runner.arch }}
+
+      # Tentativa 1 com limite curto: se a Gallery travar, falha em minutos,
+      # nao no limite de 10 min do job.
       - name: Instalar PSScriptAnalyzer
+        id: pssa-install
+        if: steps.pssa-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 4
         shell: powershell
         run: |
           [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
           if (-not (Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue)) {
             Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force | Out-Null
           }
-          Install-Module -Name PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Repository PSGallery -Force -ErrorAction Stop
+          Install-Module -Name PSScriptAnalyzer -RequiredVersion $env:PSSA_VERSION -Scope CurrentUser -Repository PSGallery -Force -ErrorAction Stop
+
+      - name: Instalar PSScriptAnalyzer (nova tentativa)
+        if: steps.pssa-cache.outputs.cache-hit != 'true' && steps.pssa-install.outcome == 'failure'
+        timeout-minutes: 4
+        shell: powershell
+        run: |
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          if (-not (Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue)) {
+            Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force | Out-Null
+          }
+          Install-Module -Name PSScriptAnalyzer -RequiredVersion $env:PSSA_VERSION -Scope CurrentUser -Repository PSGallery -Force -ErrorAction Stop
+
+      # Vale para modulo vindo do cache ou da Gallery: versao exata e
+      # bibliotecas com assinatura digital valida da Microsoft.
+      - name: Verificar integridade do PSScriptAnalyzer
+        shell: powershell
+        run: |
+          $Mod = Get-Module -ListAvailable -Name PSScriptAnalyzer |
+            Where-Object { $_.Version -eq [version]$env:PSSA_VERSION } | Select-Object -First 1
+          if (-not $Mod) { throw "PSScriptAnalyzer $env:PSSA_VERSION nao encontrado." }
+          $Dlls = @(Get-ChildItem -LiteralPath $Mod.ModuleBase -Recurse -Filter '*.dll')
+          if ($Dlls.Count -eq 0) { throw 'Nenhuma DLL encontrada no modulo.' }
+          foreach ($Dll in $Dlls) {
+            $Sig = Get-AuthenticodeSignature -LiteralPath $Dll.FullName
+            if ($Sig.Status -ne 'Valid' -or $Sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+              throw ('Assinatura invalida em {0}: {1}' -f $Dll.Name, $Sig.Status)
+            }
+          }
+          Write-Host ("PSScriptAnalyzer {0} OK ({1} DLLs assinadas). Cache: {2}" -f $Mod.Version, $Dlls.Count, '${{ steps.pssa-cache.outputs.cache-hit }}')
 
       - name: Executar PSScriptAnalyzer
         shell: powershell
