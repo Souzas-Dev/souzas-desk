@@ -7,8 +7,10 @@
     Extrai do CHANGELOG as notas de uma versao para a release do GitHub.
 .DESCRIPTION
     Localiza o cabecalho "## [X.Y.Z]" por comparacao literal, copia o
-    conteudo ate a proxima versao e acrescenta as secoes fixas de
-    verificacao do download e de licenciamento.
+    conteudo ate a proxima versao (sem linhas em branco no inicio, no fim
+    ou repetidas) e acrescenta as secoes fixas de verificacao do download
+    e de licenciamento. Falha se a entrada nao tiver itens ou ainda tiver
+    o marcador "- TODO".
     Retorna as linhas das notas; nao grava arquivos.
 .PARAMETER Version
     Versao no formato X.Y.Z, sem o prefixo "v".
@@ -50,16 +52,31 @@ if ($Start -lt 0) {
     throw "CHANGELOG sem entrada para $Version."
 }
 
+# Copia ate a proxima versao, sem o separador "---" e sem linhas em branco
+# repetidas: o GitHub mostraria cada linha vazia extra como espaco (Issue #28).
 $Notes = New-Object System.Collections.Generic.List[string]
 for ($i = $Start; $i -lt $Lines.Count; $i++) {
     if ($Lines[$i].StartsWith('## [', [StringComparison]::Ordinal)) { break }
     if ($Lines[$i] -eq '---') { continue }
-    $Notes.Add($Lines[$i])
+    $Branca = [string]::IsNullOrWhiteSpace($Lines[$i])
+    if ($Branca -and ($Notes.Count -eq 0 -or $Notes[$Notes.Count - 1] -eq '')) { continue }
+    if ($Branca) { $Notes.Add('') } else { $Notes.Add($Lines[$i]) }
+}
+while ($Notes.Count -gt 0 -and $Notes[$Notes.Count - 1] -eq '') {
+    $Notes.RemoveAt($Notes.Count - 1)
 }
 
-$Preenchidas = @($Notes | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
-if ($Preenchidas.Count -eq 0) {
+# Titulos de secao sozinhos nao sao conteudo: um esqueleto com apenas
+# "### Adicionado" nao pode virar release.
+$Itens = @($Notes | Where-Object { $_ -ne '' -and -not $_.StartsWith('#', [StringComparison]::Ordinal) })
+if ($Itens.Count -eq 0) {
     throw "Entrada $Version do CHANGELOG esta vazia."
+}
+
+# Marcador deixado pelo esqueleto de build\New-SDRelease.ps1.
+$Pendentes = @($Notes | Where-Object { $_.TrimStart().StartsWith('- TODO', [StringComparison]::Ordinal) })
+if ($Pendentes.Count -gt 0) {
+    throw ("Entrada $Version do CHANGELOG ainda tem {0} item(ns) '- TODO'." -f $Pendentes.Count)
 }
 
 $Notes.Add('')

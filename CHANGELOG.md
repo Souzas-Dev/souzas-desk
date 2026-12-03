@@ -8,6 +8,15 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
+## [Não lançado]
+
+### Corrigido
+
+- Notas de release sem linhas em branco extras no início, no fim e antes das seções fixas (#28).
+- Notas de release recusam entradas só com títulos de seção ou com o marcador `- TODO` (#28).
+
+---
+
 ## [0.1.2] - 2026-12-02
 
 ### Adicionado

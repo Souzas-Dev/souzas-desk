@@ -100,7 +100,7 @@ O menu principal importa o manifesto, que carrega todos os módulos, e coordena 
 | `Audit.psm1` | Registrar eventos locais |
 | `MenuAction.psm1` | Executar uma ação e registrar o status, separando erros de diagnóstico e de auditoria |
 | `New-SDPackage.ps1` | Gerar o pacote zip e o SHA256 da versão |
-| `Get-SDReleaseNotes.ps1` | Extrair do CHANGELOG as notas da release da versão |
+| `Get-SDReleaseNotes.ps1` | Extrair do CHANGELOG as notas da release da versão, recusando entradas vazias ou com `- TODO` |
 | `tests/*.Tests.ps1` | Verificar ações, auditoria, resiliência, versão, licença, notas de release, sintaxe e lint |
 
 ## 5. Contratos das funções
