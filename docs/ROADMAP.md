@@ -11,12 +11,13 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 | v0.1.0 | Diagnósticos básicos e arquitetura modular | Implementada |
 | v0.1.1 | Estabilidade, tratamento de erros e testes | Implementada |
 | v0.1.2 | Versão centralizada, dados em LOCALAPPDATA e releases empacotadas | Implementada |
+| v0.1.3 | Processo de release e documentação | Implementada |
 | v0.2 | Diagnósticos ampliados | Planejada |
 | v0.3 | Assistentes de reparo controlados | Planejada |
 | v0.4 | Interface gráfica para Windows | Planejada |
 | v0.5 | Integrações opcionais Microsoft | Planejada |
 
-> Validação funcional das opções 1 a 4 registrada na v0.1.1, em Windows 10 Pro, build 19045. Ainda são recomendados testes em outros ambientes.
+> Validação funcional das opções 1 a 4, da gravação em `%LOCALAPPDATA%` e do `-DataFolder` registrada na v0.1.3, em Windows 10 Pro, build 19045. Ainda são recomendados testes em outros ambientes.
 
 ---
 
@@ -56,7 +57,17 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 - [ ] Revisão jurídica dos termos adicionais da licença.
 - [ ] Migrar testes para Pester 5 com mocks.
 - [ ] Validar também no PowerShell 7.
-- [ ] Assinar scripts com Authenticode.
+- [ ] Assinar scripts com Authenticode (exige certificado de assinatura de código confiável).
+- [ ] Atestado de procedência do pacote com GitHub artifact attestations, planejado para a v0.1.4 (Issue #36).
+
+## v0.1.3 — Processo de release e documentação
+
+- [x] Regras do projeto para sessões com IA em `CLAUDE.md` (Issue #26).
+- [x] Notas de release sem linhas em branco extras e com bloqueio de esqueleto `- TODO` (Issue #28).
+- [x] Script `build/New-SDRelease.ps1` para preparar os arquivos de uma nova versão (Issue #30).
+- [x] Seção `[Não lançado]` no CHANGELOG, registrada a cada PR.
+- [x] Acentuação padronizada na documentação (Issue #32).
+- [x] Validação manual do pacote: opções 1 a 4, gravação em `%LOCALAPPDATA%` e `-DataFolder`.
 
 ## v0.2 — Diagnósticos ampliados
 

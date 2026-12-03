@@ -8,10 +8,12 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
-## [Não lançado]
+## [0.1.3] - 2026-12-02
 
 ### Adicionado
 
+- `CLAUDE.md` com as regras do projeto e o processo de release para sessões com assistentes de IA (#26).
+- Seção `[Não lançado]` no topo do CHANGELOG, preenchida a cada PR e convertida na entrada da versão pelo `New-SDRelease.ps1`.
 - Script `build/New-SDRelease.ps1`: prepara os arquivos de uma nova versão (manifesto, README, CHANGELOG e ROADMAP), valida tudo antes de gravar, suporta `-WhatIf` e roda os testes (#30).
 - Teste `Release.Tests.ps1`, executado na CI de todo PR, sobre cópias temporárias do repositório (#30).
 
@@ -24,6 +26,15 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 - Notas de release sem linhas em branco extras no início, no fim e antes das seções fixas (#28).
 - Notas de release recusam entradas só com títulos de seção ou com o marcador `- TODO` (#28).
+
+### Validação
+
+- Pacote validado manualmente em Windows 10 Pro, build 19045: SHA256, opções 1 a 4, relatórios e logs em `%LOCALAPPDATA%\SouzasDesk`, ausência de usuário e nome do computador no JSON, e `-DataFolder`.
+
+### Limitações
+
+- Scripts ainda não possuem assinatura digital (Authenticode). Atestado de procedência do pacote planejado para a v0.1.4 (#36).
+- Validação manual realizada em uma configuração de Windows.
 
 ---
 
