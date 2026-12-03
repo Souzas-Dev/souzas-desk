@@ -182,7 +182,8 @@ souzas-desk/
 |
 |-- build/
 |   |-- New-SDPackage.ps1      (gera zip + SHA256)
-|   `-- Get-SDReleaseNotes.ps1 (notas da release a partir do CHANGELOG)
+|   |-- Get-SDReleaseNotes.ps1 (notas da release a partir do CHANGELOG)
+|   `-- New-SDRelease.ps1      (prepara os arquivos de uma nova versao)
 |
 |-- tests/
 |   |-- Smoke.Tests.ps1
@@ -192,6 +193,7 @@ souzas-desk/
 |   |-- Version.Tests.ps1
 |   |-- License.Tests.ps1
 |   |-- ReleaseNotes.Tests.ps1
+|   |-- Release.Tests.ps1
 |   `-- Lint.Tests.ps1
 |
 |-- docs/
@@ -225,6 +227,7 @@ O Souzas Desk possui testes automatizados para Windows PowerShell 5.1.
 .\tests\Version.Tests.ps1
 .\tests\License.Tests.ps1
 .\tests\ReleaseNotes.Tests.ps1
+.\tests\Release.Tests.ps1
 .\tests\Lint.Tests.ps1
 ```
 
@@ -233,8 +236,9 @@ O teste de lint requer PSScriptAnalyzer 1.25.0.
 Os testes verificam a execucao das acoes, auditoria CSV real,
 validacao de entradas, falhas de armazenamento, sintaxe,
 qualidade estatica do PowerShell, a extracao das notas de
-release do CHANGELOG e a sincronizacao da versao entre
-manifesto, README, CHANGELOG e ROADMAP. Nenhum teste
+release do CHANGELOG, a preparacao de uma nova versao e a
+sincronizacao da versao entre manifesto, README, CHANGELOG
+e ROADMAP. Nenhum teste
 grava arquivos dentro do repositorio.
 
 **Validacao manual:** as opcoes 1 a 4 do menu foram executadas
