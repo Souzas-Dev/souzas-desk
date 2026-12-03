@@ -233,20 +233,19 @@ O Souzas Desk possui testes automatizados para Windows PowerShell 5.1.
 
 O teste de lint requer PSScriptAnalyzer 1.25.0.
 
-Os testes verificam a execucao das acoes, auditoria CSV real,
-validacao de entradas, falhas de armazenamento, sintaxe,
-qualidade estatica do PowerShell, a extracao das notas de
-release do CHANGELOG, a preparacao de uma nova versao e a
-sincronizacao da versao entre manifesto, README, CHANGELOG
-e ROADMAP. Nenhum teste
-grava arquivos dentro do repositorio.
+Os testes verificam a execução das ações, a auditoria CSV real,
+a validação de entradas, falhas de armazenamento, sintaxe,
+qualidade estática do PowerShell, a extração das notas de
+release do CHANGELOG, a preparação de uma nova versão e a
+sincronização da versão entre manifesto, README, CHANGELOG
+e ROADMAP. Nenhum teste grava arquivos dentro do repositório.
 
-**Validacao manual:** as opcoes 1 a 4 do menu foram executadas
-com sucesso em Windows 10 Pro, build 19045, em 2026-11-19.
-O JSON e os registros CSV foram conferidos.
+**Validação manual:** as opções 1 a 4 do menu foram executadas
+com sucesso na v0.1.1, em Windows 10 Pro, build 19045, em
+2026-11-19. O JSON e os registros CSV foram conferidos.
 
-Essa validacao representa uma configuracao de Windows.
-Testes em outros computadores ainda sao recomendados.
+Essa validação representa uma configuração de Windows.
+Testes em outros computadores ainda são recomendados.
 
 ---
 
