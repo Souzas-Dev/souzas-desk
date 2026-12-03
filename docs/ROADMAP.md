@@ -12,6 +12,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 | v0.1.1 | Estabilidade, tratamento de erros e testes | Implementada |
 | v0.1.2 | Versão centralizada, dados em LOCALAPPDATA e releases empacotadas | Implementada |
 | v0.1.3 | Processo de release e documentação | Implementada |
+| v0.1.4 | Procedência do pacote | Implementada |
 | v0.2 | Diagnósticos ampliados | Planejada |
 | v0.3 | Assistentes de reparo controlados | Planejada |
 | v0.4 | Interface gráfica para Windows | Planejada |

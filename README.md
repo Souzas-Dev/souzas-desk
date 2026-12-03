@@ -6,7 +6,7 @@
 
 **Diagnóstico, automação e suporte técnico para ambientes Windows com PowerShell.**
 
-![Version](https://img.shields.io/badge/Version-0.1.3-blue)
+![Version](https://img.shields.io/badge/Version-0.1.4-blue)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows)
 ![Status](https://img.shields.io/badge/Status-MVP-orange)
@@ -41,7 +41,7 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 - Manter registros locais das operações.
 - Evoluir para uma plataforma modular de suporte.
 
-> **Versão atual:** a v0.1.3 é um MVP de diagnóstico. Não executa reparos nem altera configurações do Windows.
+> **Versão atual:** a v0.1.4 é um MVP de diagnóstico. Não executa reparos nem altera configurações do Windows.
 
 ---
 
@@ -87,21 +87,21 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 2. Confira a integridade do pacote. Os dois valores exibidos devem ser idênticos:
 
 ```powershell
-(Get-FileHash .\SouzasDesk-v0.1.3.zip -Algorithm SHA256).Hash.ToLower()
-Get-Content .\SouzasDesk-v0.1.3.zip.sha256
+(Get-FileHash .\SouzasDesk-v0.1.4.zip -Algorithm SHA256).Hash.ToLower()
+Get-Content .\SouzasDesk-v0.1.4.zip.sha256
 ```
 
    A partir da v0.1.4, confirme também que o zip foi gerado pelo workflow oficial deste repositório (atestado de procedência). Requer o [GitHub CLI](https://cli.github.com/) autenticado; a saída deve terminar com `Verification succeeded!`:
 
 ```powershell
-gh attestation verify .\SouzasDesk-v0.1.3.zip --repo Souzas-Dev/souzas-desk
+gh attestation verify .\SouzasDesk-v0.1.4.zip --repo Souzas-Dev/souzas-desk
 ```
 
 3. Desbloqueie o zip e extraia:
 
 ```powershell
-Unblock-File .\SouzasDesk-v0.1.3.zip
-Expand-Archive .\SouzasDesk-v0.1.3.zip -DestinationPath .\SouzasDesk
+Unblock-File .\SouzasDesk-v0.1.4.zip
+Expand-Archive .\SouzasDesk-v0.1.4.zip -DestinationPath .\SouzasDesk
 cd .\SouzasDesk
 ```
 
@@ -141,7 +141,7 @@ Se a política de execução impedir o script, consulte o [guia de iniciantes](d
 
 ```text
 ================================================
-            SOUZAS DESK | v0.1.3
+            SOUZAS DESK | v0.1.4
           Windows Support Toolkit
                 By Souzas Dev
 ================================================
@@ -252,7 +252,8 @@ entre manifesto, README, CHANGELOG e ROADMAP. Nenhum teste grava arquivos dentro
 Windows 10 Pro, build 19045, em 2026-12-02: SHA256 conferido,
 opções 1 a 4 executadas, JSON e registros CSV conferidos em
 `%LOCALAPPDATA%\SouzasDesk`, relatório sem usuário e sem nome do
-computador, e `-DataFolder` gravando na pasta indicada.
+computador, e `-DataFolder` gravando na pasta indicada. O código do
+aplicativo não mudou na v0.1.4, que altera apenas o pipeline de release.
 
 Essa validação representa uma configuração de Windows.
 Testes em outros computadores ainda são recomendados.
@@ -289,6 +290,7 @@ Consulte a [política de segurança](docs/SEGURANCA.md).
 | v0.1.1 | Melhorias de estabilidade, erros e testes | Implementada |
 | v0.1.2 | Versão centralizada, dados em LOCALAPPDATA e releases empacotadas | Implementada |
 | v0.1.3 | Processo de release e documentação | Implementada |
+| v0.1.4 | Procedência do pacote | Implementada |
 | v0.2 | Diagnósticos ampliados de rede, drivers e impressoras | Planejada |
 | v0.3 | Assistentes de reparo com confirmação e segurança | Planejada |
 | v0.4 | Interface gráfica para Windows | Planejada |
