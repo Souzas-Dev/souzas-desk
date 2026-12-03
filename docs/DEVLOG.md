@@ -67,33 +67,33 @@ As melhorias citadas ainda não devem ser consideradas implementadas.
 
 ---
 
-## 2026-11-19 — Validacao funcional da v0.1.1
+## 2026-11-19 — Validação funcional da v0.1.1
 
 ### Ambiente
 
 - Windows 10 Pro, build 19045.
 - Windows PowerShell 5.1.
-- Execucao local sem elevacao administrativa.
+- Execução local sem elevação administrativa.
 
 ### Testes realizados
 
-- Opcao 1: informacoes do sistema exibidas.
-- Opcao 2: interfaces e configuracoes de rede exibidas.
-- Opcao 3: ping para google.com.br com resposta ICMP.
-- Opcao 4: relatorio JSON criado e inspecionado.
+- Opção 1: informações do sistema exibidas.
+- Opção 2: interfaces e configurações de rede exibidas.
+- Opção 3: ping para google.com.br com resposta ICMP.
+- Opção 4: relatório JSON criado e inspecionado.
 - Auditoria: registros SISTEMA, REDE, PING e RELATORIO com status OK.
-- Menu: credito By Souzas Dev exibido e opcao 0 funcional.
-- GitHub Actions: verificacoes automatizadas aprovadas.
+- Menu: crédito By Souzas Dev exibido e opção 0 funcional.
+- GitHub Actions: verificações automatizadas aprovadas.
 
 ### Resultado
 
-PASSOU nos cenarios executados.
+PASSOU nos cenários executados.
 
-### Limitacoes
+### Limitações
 
-Validacao manual em apenas um computador.
-Necessarios testes adicionais para ampliar a compatibilidade.
-A definicao da licenca de redistribuicao permanece pendente.
+Validação manual em apenas um computador.
+Necessários testes adicionais para ampliar a compatibilidade.
+A definição da licença de redistribuição permanece pendente.
 
 ---
 
@@ -178,6 +178,55 @@ Reunir em um único arquivo as regras que valem em toda sessão com assistente d
 ### Validação
 
 Testes executados localmente no Windows PowerShell 5.1; resultado registrado no PR.
+
+---
+
+## 2026-12-02 — Processo de release da v0.1.3 (Issues #28, #30 e #32)
+
+### Objetivo
+
+Reduzir o trabalho manual e os pontos de erro na preparação de uma versão, depois das falhas encontradas na publicação da v0.1.2.
+
+### Decisões técnicas
+
+| Decisão | Justificativa |
+|---|---|
+| Seção `## [Não lançado]` no CHANGELOG | Cada PR registra sua mudança quando ela acontece; na release a seção só ganha número e data |
+| `build/New-SDRelease.ps1` sem operações Git | Fica testável em pasta temporária e não cria branch, commit ou tag sem revisão humana |
+| Validar tudo antes de gravar | Se um ponto do README não for encontrado, nenhum arquivo fica pela metade |
+| Testes rodando no mesmo processo do script | Se o script pôde ser executado, os testes do mesmo repositório também podem, sem alterar a política de execução |
+| Marcador `- TODO` recusado nas notas | Um esqueleto de CHANGELOG não pode virar release por descuido |
+| Testes de mutação no `Release.Tests.ps1` | Inserir defeitos de propósito mostrou um caso não detectado (versão igual à atual); o teste passou a conferir o motivo de cada recusa |
+| Nome da CI mantido | "CI - Souzas Desk" é o nome do *workflow* e "PowerShell 5.1 - Quality Checks" é o nome do *job*; são níveis diferentes, e regras de proteção de branch usam o nome do job, então renomear tem custo sem ganho |
+| Authenticode fora da v0.1.3 | Exige certificado de assinatura de código confiável (custo e validação de identidade); a integridade do pacote continua garantida pelo SHA256 publicado |
+| Acentos só em Markdown | Strings do console seguem sem acentos (codificação do console no PS 5.1); o `NOTICE` não foi alterado por ser texto jurídico conferido literalmente |
+
+### Testes automatizados
+
+Executados localmente no Windows PowerShell 5.1.19041 (Windows 10 Pro, build 19045), cada um em processo próprio, e na CI de cada PR:
+
+| Teste | O que verifica | Resultado local |
+|---|---|---|
+| `Action.Tests.ps1` | Execução das ações e separação entre erro de diagnóstico e de auditoria | PASSOU |
+| `Audit.Integration.Tests.ps1` | Gravação real do CSV de auditoria | PASSOU |
+| `License.Tests.ps1` | `LICENSE`, `NOTICE`, avisos legais do menu e cabeçalhos SPDX | PASSOU |
+| `Lint.Tests.ps1` | PSScriptAnalyzer 1.25.0 em todo o código | PASSOU |
+| `Release.Tests.ps1` | Preparação de versão pelo `New-SDRelease.ps1` | PASSOU |
+| `ReleaseNotes.Tests.ps1` | Extração e formato das notas de release | PASSOU |
+| `Resilience.Tests.ps1` | Validação de entradas e falhas de armazenamento | PASSOU |
+| `Smoke.Tests.ps1` | Sintaxe, carga do módulo, consultas e relatório | PASSOU |
+| `Version.Tests.ps1` | Versão sincronizada entre manifesto e documentação | PASSOU |
+
+O PSScriptAnalyzer 1.25.0 foi instalado localmente (`-Scope CurrentUser`) com a assinatura Authenticode das DLLs conferida, como na CI.
+
+### Validação manual
+
+**Status: NÃO EXECUTADO nesta sessão.** A última validação funcional completa (opções 1 a 4) é da v0.1.1. Gravação em `%LOCALAPPDATA%` e `-DataFolder` (v0.1.2) ainda precisam ser validados pelo autor no menu interativo.
+
+### Próximos passos
+
+- Validação manual do pacote da release pelo autor.
+- Release v0.1.3 com o próprio `New-SDRelease.ps1`.
 
 ---
 

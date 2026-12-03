@@ -28,7 +28,8 @@ Detalhes ficam em [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ARQUITETURA.md](docs
 
 Ações críticas ou difíceis de desfazer. O restante do fluxo (Issue, branch, commits, push da branch, PR) segue sem pedir.
 
-- Fazer merge de PR.
+**Merge:** autorizado sem perguntar quando tudo estiver OK: CI verde no commit de cabeça do PR, todos os testes locais executados e aprovados no PS 5.1, PR sem conflitos e o commit testado igual ao da cabeça (`gh pr merge <N> --merge --match-head-commit <sha>`). Com qualquer pendência (teste não executado, CI vermelha ou pendente, conflito), peça autorização.
+
 - Criar, apagar ou mover tag.
 - Apagar branch ou arquivo do repositório.
 - Alterar configurações do repositório (proteção de branch, permissões, segredos).
@@ -96,7 +97,7 @@ Mantenha coerentes com cada mudança: `README.md`, `CONTRIBUTING.md`, `docs/ARQU
 1. Abra uma Issue e a branch `release/vX.Y.Z`.
 2. Rode `.\build\New-SDRelease.ps1 -Version X.Y.Z -Focus '...'` (teste antes com `-WhatIf`): atualiza `ModuleVersion`, README, a entrada `## [X.Y.Z] - AAAA-MM-DD` do CHANGELOG (a partir de `## [Não lançado]`) e o ROADMAP, e roda todos os testes. Complete o DEVLOG à mão.
 3. Rode todos os testes, abra o PR e aguarde a CI verde.
-4. **Autorização do autor** → merge → atualize a `main` (rotina pós-merge acima).
+4. Merge quando tudo estiver OK (regra acima) → atualize a `main` (rotina pós-merge).
 5. **Autorização do autor** → crie e envie a tag a partir da `main` atualizada:
 
    ```powershell

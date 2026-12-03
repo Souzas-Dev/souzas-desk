@@ -16,7 +16,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 | v0.4 | Interface gráfica para Windows | Planejada |
 | v0.5 | Integrações opcionais Microsoft | Planejada |
 
-> Validacao funcional das opcoes 1 a 4 registrada em Windows 10 Pro, build 19045. Ainda sao recomendados testes em outros ambientes.
+> Validação funcional das opções 1 a 4 registrada na v0.1.1, em Windows 10 Pro, build 19045. Ainda são recomendados testes em outros ambientes.
 
 ---
 
@@ -30,7 +30,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 - [x] Logs CSV.
 - [x] Documentação técnica.
 - [x] Smoke test implementado.
-- [x] Registrar validacao funcional das opcoes 1 a 4 no Windows 10 Pro.
+- [x] Registrar validação funcional das opções 1 a 4 no Windows 10 Pro.
 
 ## v0.1.1 — Qualidade e estabilidade
 

@@ -15,6 +15,11 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 - Script `build/New-SDRelease.ps1`: prepara os arquivos de uma nova versão (manifesto, README, CHANGELOG e ROADMAP), valida tudo antes de gravar, suporta `-WhatIf` e roda os testes (#30).
 - Teste `Release.Tests.ps1`, executado na CI de todo PR, sobre cópias temporárias do repositório (#30).
 
+### Modificado
+
+- Entradas do CHANGELOG, seção de testes do README, ROADMAP e DEVLOG passam a usar acentuação, como o restante da documentação (#32).
+- `CLAUDE.md`: merge autorizado quando CI e testes locais estiverem aprovados; tags, releases, exclusões e configurações continuam exigindo autorização (#32).
+
 ### Corrigido
 
 - Notas de release sem linhas em branco extras no início, no fim e antes das seções fixas (#28).
@@ -26,40 +31,40 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ### Adicionado
 
-- Manifesto `src/SouzasDesk.psd1` como fonte unica da versao (#15).
-- Modulo `AppInfo.psm1` com `Get-SDVersion` e `Get-SDDefaultDataFolder`.
-- Parametro `-DataFolder` em `Start-SouzasDesk.ps1`.
-- Linha "Dados locais" no menu, indicando onde relatorios e logs sao gravados.
+- Manifesto `src/SouzasDesk.psd1` como fonte única da versão (#15).
+- Módulo `AppInfo.psm1` com `Get-SDVersion` e `Get-SDDefaultDataFolder`.
+- Parâmetro `-DataFolder` em `Start-SouzasDesk.ps1`.
+- Linha "Dados locais" no menu, indicando onde relatórios e logs são gravados.
 - Script `build/New-SDPackage.ps1` para gerar o pacote zip e o SHA256 (#17).
-- Workflow `release.yml`: publica a release ao enviar uma tag `vX.Y.Z`, apos o CI.
-- Teste `Version.Tests.ps1`: valida o manifesto e a sincronizacao da versao com README, CHANGELOG e ROADMAP.
-- Instrucoes de download, verificacao SHA256 e `Unblock-File` no README.
-- Licenca GNU GPLv3 (`GPL-3.0-only`) no arquivo `LICENSE`, com termos adicionais da Secao 7 no `NOTICE`: atribuicao visivel `By Souzas Dev` (7b), identificacao de versoes modificadas (7c) e nomes/marca (7e) (#11).
-- Funcao `Get-SDLegalNotice` e avisos legais (autoria, licenca e ausencia de garantia) no rodape do menu.
-- Cabecalhos `SPDX-License-Identifier` e copyright nos scripts e modulos.
-- Teste `License.Tests.ps1` e verificacao de `LICENSE`/`NOTICE` dentro do pacote no CI.
+- Workflow `release.yml`: publica a release ao enviar uma tag `vX.Y.Z`, após o CI.
+- Teste `Version.Tests.ps1`: valida o manifesto e a sincronização da versão com README, CHANGELOG e ROADMAP.
+- Instruções de download, verificação SHA256 e `Unblock-File` no README.
+- Licença GNU GPLv3 (`GPL-3.0-only`) no arquivo `LICENSE`, com termos adicionais da Seção 7 no `NOTICE`: atribuição visível `By Souzas Dev` (7b), identificação de versões modificadas (7c) e nomes/marca (7e) (#11).
+- Função `Get-SDLegalNotice` e avisos legais (autoria, licença e ausência de garantia) no rodapé do menu.
+- Cabeçalhos `SPDX-License-Identifier` e copyright nos scripts e módulos.
+- Teste `License.Tests.ps1` e verificação de `LICENSE`/`NOTICE` dentro do pacote no CI.
 
 ### Modificado
 
-- Relatorios e logs passam a ser gravados em `%LOCALAPPDATA%\SouzasDesk`, fora da pasta do codigo (#16).
-- O menu e o relatorio JSON leem a versao do manifesto em vez de valores fixos.
-- `MenuAction.psm1` e `Reporting.psm1` importam explicitamente os modulos de que dependem.
-- O teste de fumaca usa pasta temporaria e nao grava mais em `data/` no repositorio.
-- O CI pode ser reutilizado pelo workflow de release e tambem valida o empacotamento.
-- PSScriptAnalyzer passa a analisar tambem o manifesto e o script de build.
-- CI: cache do PSScriptAnalyzer com verificacao de versao e assinatura digital, limite de 4 min com nova tentativa na instalacao e cancelamento de execucoes antigas do mesmo PR.
+- Relatórios e logs passam a ser gravados em `%LOCALAPPDATA%\SouzasDesk`, fora da pasta do código (#16).
+- O menu e o relatório JSON leem a versão do manifesto em vez de valores fixos.
+- `MenuAction.psm1` e `Reporting.psm1` importam explicitamente os módulos de que dependem.
+- O teste de fumaça usa pasta temporária e não grava mais em `data/` no repositório.
+- O CI pode ser reutilizado pelo workflow de release e também valida o empacotamento.
+- PSScriptAnalyzer passa a analisar também o manifesto e o script de build.
+- CI: cache do PSScriptAnalyzer com verificação de versão e assinatura digital, limite de 4 min com nova tentativa na instalação e cancelamento de execuções antigas do mesmo PR.
 
 ### Corrigido
 
-- Workflow de release: a extracao das notas do CHANGELOG nao encontrava a versao porque `-like` trata `[X.Y.Z]` como curinga. A logica foi movida para `build/Get-SDReleaseNotes.ps1`, com comparacao literal, e passou a ser testada em todo PR por `ReleaseNotes.Tests.ps1` (#24).
+- Workflow de release: a extração das notas do CHANGELOG não encontrava a versão porque `-like` trata `[X.Y.Z]` como curinga. A lógica foi movida para `build/Get-SDReleaseNotes.ps1`, com comparação literal, e passou a ser testada em todo PR por `ReleaseNotes.Tests.ps1` (#24).
 
-### Migracao
+### Migração
 
-- Arquivos gerados por versoes anteriores em `data\` (na pasta do projeto) nao sao movidos automaticamente. Copie-os para `%LOCALAPPDATA%\SouzasDesk` se quiser mante-los juntos.
+- Arquivos gerados por versões anteriores em `data\` (na pasta do projeto) não são movidos automaticamente. Copie-os para `%LOCALAPPDATA%\SouzasDesk` se quiser mantê-los juntos.
 
-### Limitacoes
+### Limitações
 
-- Scripts ainda nao possuem assinatura digital (Authenticode).
+- Scripts ainda não possuem assinatura digital (Authenticode).
 
 ---
 
@@ -67,34 +72,34 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ### Adicionado
 
-- Testes automatizados de execucao e auditoria.
-- Teste de integracao com gravacao real de CSV.
-- Testes de validacao de entradas e falhas de armazenamento.
+- Testes automatizados de execução e auditoria.
+- Teste de integração com gravação real de CSV.
+- Testes de validação de entradas e falhas de armazenamento.
 - PSScriptAnalyzer 1.25.0 integrado ao GitHub Actions.
-- Credito "By Souzas Dev" no menu principal.
+- Crédito "By Souzas Dev" no menu principal.
 - Arquivo NOTICE para registrar a autoria original.
 
 ### Corrigido
 
-- Separacao entre erros de diagnostico e falhas de auditoria.
-- Validacao de destinos IPv4, IPv6 e hostnames.
-- Rejeicao de relatorios sem o campo essencial Sistema.
-- Tratamento de falhas de gravacao de arquivos.
-- Formatacao UTF-8 do workflow de CI.
+- Separação entre erros de diagnóstico e falhas de auditoria.
+- Validação de destinos IPv4, IPv6 e hostnames.
+- Rejeição de relatórios sem o campo essencial Sistema.
+- Tratamento de falhas de gravação de arquivos.
+- Formatação UTF-8 do workflow de CI.
 
-### Validacao
+### Validação
 
 - Testes automatizados aprovados no Windows PowerShell 5.1.
-- Menu e opcoes 1 a 4 testados no Windows 10 Pro, build 19045.
+- Menu e opções 1 a 4 testados no Windows 10 Pro, build 19045.
 - Teste de ping com resposta ICMP confirmada.
-- Exportacao JSON verificada.
-- Auditoria CSV validada com status OK nas quatro acoes.
+- Exportação JSON verificada.
+- Auditoria CSV validada com status OK nas quatro ações.
 
-### Limitacoes
+### Limitações
 
-- Validacao manual realizada em uma configuracao de Windows.
-- Aplicativo ainda sem interface grafica ou reparos automaticos.
-- Licenciamento de redistribuicao ainda em definicao (Issue #11).
+- Validação manual realizada em uma configuração de Windows.
+- Aplicativo ainda sem interface gráfica ou reparos automáticos.
+- Licenciamento de redistribuição ainda em definição (Issue #11).
 
 ---
 
