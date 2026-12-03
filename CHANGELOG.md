@@ -27,6 +27,15 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 - Notas de release sem linhas em branco extras no início, no fim e antes das seções fixas (#28).
 - Notas de release recusam entradas só com títulos de seção ou com o marcador `- TODO` (#28).
 
+### Validação
+
+- Pacote validado manualmente em Windows 10 Pro, build 19045: SHA256, opções 1 a 4, relatórios e logs em `%LOCALAPPDATA%\SouzasDesk`, ausência de usuário e nome do computador no JSON, e `-DataFolder`.
+
+### Limitações
+
+- Scripts ainda não possuem assinatura digital (Authenticode). Atestado de procedência do pacote planejado para a v0.1.4 (#36).
+- Validação manual realizada em uma configuração de Windows.
+
 ---
 
 ## [0.1.2] - 2026-12-02

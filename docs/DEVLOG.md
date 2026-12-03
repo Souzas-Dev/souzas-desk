@@ -221,11 +221,21 @@ O PSScriptAnalyzer 1.25.0 foi instalado localmente (`-Scope CurrentUser`) com a 
 
 ### Validação manual
 
-**Status: NÃO EXECUTADO nesta sessão.** A última validação funcional completa (opções 1 a 4) é da v0.1.1. Gravação em `%LOCALAPPDATA%` e `-DataFolder` (v0.1.2) ainda precisam ser validados pelo autor no menu interativo.
+Executada pelo autor em 2026-12-02, com o pacote `SouzasDesk-v0.1.3.zip` gerado localmente por `build/New-SDPackage.ps1` a partir da branch `release/v0.1.3`, extraído numa pasta fora do repositório. Ambiente: Windows 10 Pro, build 19045, Windows PowerShell 5.1.19041, usuário comum (sem elevação).
+
+| Passo | Verificação | Resultado |
+|---|---|---|
+| 1 | Pacote copiado para pasta de teste fora do repositório | PASSOU |
+| 2 | SHA256 do zip igual ao do arquivo `.sha256` | PASSOU |
+| 3 | Menu exibe v0.1.3, pasta de dados e avisos legais; opções 1 a 4 executadas; opção 0 encerra | PASSOU |
+| 4 | Relatório JSON em `%LOCALAPPDATA%\SouzasDesk\reports` e quatro ações com status OK no CSV | PASSOU |
+| 5 | Relatório JSON sem o nome do usuário e sem o nome do computador | PASSOU |
+| 6 | `-DataFolder` grava o relatório na pasta indicada | PASSOU |
+
+**Resultado: PASSOU.** A execução usou `-ExecutionPolicy Bypass` apenas no processo do menu, porque a política efetiva do computador é `Restricted`. O pacote publicado pela release é gerado novamente pela CI (hash diferente, mesmo conteúdo). A validação continua limitada a um computador.
 
 ### Próximos passos
 
-- Validação manual do pacote da release pelo autor.
 - Release v0.1.3 com o próprio `New-SDRelease.ps1`.
 - v0.1.4: atestado de procedência do pacote (Issue #36).
 

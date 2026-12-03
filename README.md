@@ -240,9 +240,11 @@ release do CHANGELOG, a preparação de uma nova versão e a
 sincronização da versão entre manifesto, README, CHANGELOG
 e ROADMAP. Nenhum teste grava arquivos dentro do repositório.
 
-**Validação manual:** as opções 1 a 4 do menu foram executadas
-com sucesso na v0.1.1, em Windows 10 Pro, build 19045, em
-2026-11-19. O JSON e os registros CSV foram conferidos.
+**Validação manual:** o pacote da v0.1.3 foi validado em
+Windows 10 Pro, build 19045, em 2026-12-02: SHA256 conferido,
+opções 1 a 4 executadas, JSON e registros CSV conferidos em
+`%LOCALAPPDATA%\SouzasDesk`, relatório sem usuário e sem nome do
+computador, e `-DataFolder` gravando na pasta indicada.
 
 Essa validação representa uma configuração de Windows.
 Testes em outros computadores ainda são recomendados.

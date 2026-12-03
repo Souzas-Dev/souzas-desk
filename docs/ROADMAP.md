@@ -17,7 +17,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 | v0.4 | Interface gráfica para Windows | Planejada |
 | v0.5 | Integrações opcionais Microsoft | Planejada |
 
-> Validação funcional das opções 1 a 4 registrada na v0.1.1, em Windows 10 Pro, build 19045. Ainda são recomendados testes em outros ambientes.
+> Validação funcional das opções 1 a 4, da gravação em `%LOCALAPPDATA%` e do `-DataFolder` registrada na v0.1.3, em Windows 10 Pro, build 19045. Ainda são recomendados testes em outros ambientes.
 
 ---
 
@@ -67,7 +67,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 - [x] Script `build/New-SDRelease.ps1` para preparar os arquivos de uma nova versão (Issue #30).
 - [x] Seção `[Não lançado]` no CHANGELOG, registrada a cada PR.
 - [x] Acentuação padronizada na documentação (Issue #32).
-- [ ] Validação manual do pacote: opções 1 a 4, gravação em `%LOCALAPPDATA%` e `-DataFolder`.
+- [x] Validação manual do pacote: opções 1 a 4, gravação em `%LOCALAPPDATA%` e `-DataFolder`.
 
 ## v0.2 — Diagnósticos ampliados
 
