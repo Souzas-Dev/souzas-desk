@@ -91,6 +91,12 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 Get-Content .\SouzasDesk-v0.1.3.zip.sha256
 ```
 
+   A partir da v0.1.4, confirme também que o zip foi gerado pelo workflow oficial deste repositório (atestado de procedência). Requer o [GitHub CLI](https://cli.github.com/) autenticado; a saída deve terminar com `Verification succeeded!`:
+
+```powershell
+gh attestation verify .\SouzasDesk-v0.1.3.zip --repo Souzas-Dev/souzas-desk
+```
+
 3. Desbloqueie o zip e extraia:
 
 ```powershell
@@ -99,7 +105,7 @@ Expand-Archive .\SouzasDesk-v0.1.3.zip -DestinationPath .\SouzasDesk
 cd .\SouzasDesk
 ```
 
-> Arquivos baixados da internet recebem a marca *Mark-of-the-Web*. Com a política `RemoteSigned`, o Windows bloqueia scripts não assinados com essa marca. O `Unblock-File` remove a marca somente do arquivo indicado; execute-o apenas depois de conferir o SHA256 e revisar o conteúdo.
+> Arquivos baixados da internet recebem a marca *Mark-of-the-Web*. Com a política `RemoteSigned`, o Windows bloqueia scripts não assinados com essa marca. O `Unblock-File` remove a marca somente do arquivo indicado; execute-o apenas depois de conferir o SHA256 (e o atestado, quando disponível) e revisar o conteúdo.
 
 ### Opção B — Clonar o repositório
 
@@ -194,6 +200,7 @@ souzas-desk/
 |   |-- License.Tests.ps1
 |   |-- ReleaseNotes.Tests.ps1
 |   |-- Release.Tests.ps1
+|   |-- Workflow.Tests.ps1
 |   `-- Lint.Tests.ps1
 |
 |-- docs/
@@ -228,6 +235,7 @@ O Souzas Desk possui testes automatizados para Windows PowerShell 5.1.
 .\tests\License.Tests.ps1
 .\tests\ReleaseNotes.Tests.ps1
 .\tests\Release.Tests.ps1
+.\tests\Workflow.Tests.ps1
 .\tests\Lint.Tests.ps1
 ```
 
@@ -236,9 +244,9 @@ O teste de lint requer PSScriptAnalyzer 1.25.0.
 Os testes verificam a execução das ações, a auditoria CSV real,
 a validação de entradas, falhas de armazenamento, sintaxe,
 qualidade estática do PowerShell, a extração das notas de
-release do CHANGELOG, a preparação de uma nova versão e a
-sincronização da versão entre manifesto, README, CHANGELOG
-e ROADMAP. Nenhum teste grava arquivos dentro do repositório.
+release do CHANGELOG, a preparação de uma nova versão, os
+controles de segurança dos workflows e a sincronização da versão
+entre manifesto, README, CHANGELOG e ROADMAP. Nenhum teste grava arquivos dentro do repositório.
 
 **Validação manual:** o pacote da v0.1.3 foi validado em
 Windows 10 Pro, build 19045, em 2026-12-02: SHA256 conferido,

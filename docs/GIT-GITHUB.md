@@ -171,7 +171,8 @@ git tag -a v0.1.2 -m "Souzas Desk v0.1.2"
 git push origin v0.1.2
 ```
 
-5. O workflow **Release - Souzas Desk** executa o CI, confere se a tag corresponde ao manifesto, gera `SouzasDesk-vX.Y.Z.zip` e `.sha256` e publica a release com as notas do CHANGELOG.
+5. O workflow **Release - Souzas Desk** executa o CI, confere se a tag corresponde ao manifesto, gera `SouzasDesk-vX.Y.Z.zip` e `.sha256`, gera e verifica o atestado de procedência e publica a release com as notas do CHANGELOG.
+6. Confira a release: compare o SHA256 do zip baixado com o `.sha256` e rode `gh attestation verify SouzasDesk-vX.Y.Z.zip --repo Souzas-Dev/souzas-desk`.
 
 Para gerar o pacote localmente, sem publicar:
 

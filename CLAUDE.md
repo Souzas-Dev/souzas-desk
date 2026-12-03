@@ -79,7 +79,7 @@ Ações críticas ou difíceis de desfazer. O restante do fluxo (Issue, branch, 
 
 - Relatórios não expõem IP, hostname nem usuário sem necessidade.
 - Nada de segredos no código, em commits ou em Issues.
-- Nunca desabilite controles de segurança: verificação de assinatura do PSScriptAnalyzer, `permissions` mínimas nos workflows, `persist-credentials: false`.
+- Nunca desabilite controles de segurança: verificação de assinatura do PSScriptAnalyzer, `permissions` mínimas nos workflows (escrita só no job de release), `persist-credentials: false`, atestado de procedência com action fixada por SHA. `tests/Workflow.Tests.ps1` confere esses pontos.
 
 ## Comunicação
 
@@ -107,5 +107,5 @@ Mantenha coerentes com cada mudança: `README.md`, `CONTRIBUTING.md`, `docs/ARQU
 
 6. O push da tag dispara `.github/workflows/release.yml`: reusa o `ci.yml`, confere tag x manifesto, gera o pacote (`build/New-SDPackage.ps1`), extrai as notas (`build/Get-SDReleaseNotes.ps1`) e publica.
 7. Acompanhe com `gh run watch <id> --exit-status`.
-8. Confira com `gh release view vX.Y.Z` e compare o SHA256 do zip baixado com o `.sha256` publicado.
+8. Confira com `gh release view vX.Y.Z`, compare o SHA256 do zip baixado com o `.sha256` publicado e verifique o atestado: `gh attestation verify SouzasDesk-vX.Y.Z.zip --repo Souzas-Dev/souzas-desk`.
 9. Se o workflow falhar **antes de publicar**: diagnostique com `gh run view <id> --log-failed`, corrija via PR e recrie a tag **com autorização**.

@@ -1,6 +1,6 @@
 # Segurança e privacidade — Souzas Desk
 
-Política técnica de segurança aplicável ao **Souzas Desk v0.1.x** (atualizada na v0.1.2).
+Política técnica de segurança aplicável ao **Souzas Desk v0.1.x** (atualizada na v0.1.4).
 
 ## 1. Princípios
 
@@ -115,9 +115,22 @@ Antes de executar:
 
 1. Baixe apenas da página oficial de releases do repositório.
 2. Compare o hash: `(Get-FileHash .\SouzasDesk-vX.Y.Z.zip -Algorithm SHA256).Hash.ToLower()` deve ser igual ao conteúdo do `.sha256`.
-3. Só então use `Unblock-File` no zip e extraia.
+3. A partir da v0.1.4, confira o atestado de procedência com o GitHub CLI: `gh attestation verify .\SouzasDesk-vX.Y.Z.zip --repo Souzas-Dev/souzas-desk`.
+4. Só então use `Unblock-File` no zip e extraia.
 
-O SHA256 comprova integridade em relação ao arquivo publicado, mas não substitui assinatura digital. Os scripts ainda não são assinados com Authenticode.
+O SHA256 detecta download corrompido, mas fica na mesma página do zip: quem conseguisse trocar o zip publicado também trocaria o hash.
+
+O atestado de procedência cobre esse caso. Ele é assinado pelo Sigstore com a identidade OIDC do workflow de release e prova que o zip foi gerado por `.github/workflows/release.yml`, neste repositório, a partir da tag da versão. O workflow verifica o atestado antes de publicar a release.
+
+O atestado não identifica o autor por certificado de assinatura de código: os scripts ainda não são assinados com Authenticode.
+
+### Controles do pipeline
+
+- Permissões padrão `contents: read` nos workflows; escrita (`contents`, `id-token`, `attestations`) somente no job que publica a release.
+- `actions/checkout` sem persistir credenciais.
+- Action de atestado fixada pelo SHA do commit da versão.
+- PSScriptAnalyzer verificado por versão e assinatura Authenticode das DLLs.
+- `tests/Workflow.Tests.ps1` confere esses controles em todo PR.
 
 ## 8. Uso corporativo
 

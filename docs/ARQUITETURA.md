@@ -41,7 +41,8 @@ souzas-desk/
 |   |-- ReleaseNotes.Tests.ps1
 |   |-- Resilience.Tests.ps1
 |   |-- Smoke.Tests.ps1
-|   `-- Version.Tests.ps1
+|   |-- Version.Tests.ps1
+|   `-- Workflow.Tests.ps1
 |
 |-- docs/
 |   |-- ARQUITETURA.md
@@ -104,7 +105,7 @@ O menu principal importa o manifesto, que carrega todos os módulos, e coordena 
 | `New-SDPackage.ps1` | Gerar o pacote zip e o SHA256 da versão |
 | `Get-SDReleaseNotes.ps1` | Extrair do CHANGELOG as notas da release da versão, recusando entradas vazias ou com `- TODO` |
 | `New-SDRelease.ps1` | Preparar os arquivos de uma nova versão (manifesto, README, CHANGELOG e ROADMAP), sem operações Git |
-| `tests/*.Tests.ps1` | Verificar ações, auditoria, resiliência, versão, licença, notas e preparação de release, sintaxe e lint |
+| `tests/*.Tests.ps1` | Verificar ações, auditoria, resiliência, versão, licença, notas e preparação de release, segurança dos workflows, sintaxe e lint |
 
 ## 5. Contratos das funções
 
@@ -189,7 +190,8 @@ Esses arquivos não devem ser publicados sem revisão.
 
 - A versão é alterada somente em `ModuleVersion` (`src/SouzasDesk.psd1`), de preferência com `build/New-SDRelease.ps1`, que atualiza também README, CHANGELOG e ROADMAP.
 - `tests/Version.Tests.ps1` falha se README, CHANGELOG ou ROADMAP não acompanharem o manifesto, ou se houver versão fixa no código.
-- Uma tag `vX.Y.Z` dispara `.github/workflows/release.yml`, que reutiliza o CI, confere a tag e publica o zip com SHA256.
+- Uma tag `vX.Y.Z` dispara `.github/workflows/release.yml`, que reutiliza o CI, confere a tag, gera o zip com SHA256, gera e verifica o atestado de procedência (`actions/attest`, fixada por SHA) e só então publica.
+- Somente o job de release tem permissões de escrita (`contents`, `id-token`, `attestations`); o restante usa `contents: read`. `tests/Workflow.Tests.ps1` confere esses controles em todo PR.
 
 ## 9. Evolução prevista
 
