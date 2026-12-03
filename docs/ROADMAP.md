@@ -57,7 +57,8 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 - [ ] Revisão jurídica dos termos adicionais da licença.
 - [ ] Migrar testes para Pester 5 com mocks.
 - [ ] Validar também no PowerShell 7.
-- [ ] Assinar scripts com Authenticode.
+- [ ] Assinar scripts com Authenticode (exige certificado de assinatura de código confiável).
+- [ ] Atestado de procedência do pacote com GitHub artifact attestations, planejado para a v0.1.4 (Issue #36).
 
 ## v0.1.3 — Processo de release e documentação
 

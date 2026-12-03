@@ -198,7 +198,7 @@ Reduzir o trabalho manual e os pontos de erro na preparação de uma versão, de
 | Marcador `- TODO` recusado nas notas | Um esqueleto de CHANGELOG não pode virar release por descuido |
 | Testes de mutação no `Release.Tests.ps1` | Inserir defeitos de propósito mostrou um caso não detectado (versão igual à atual); o teste passou a conferir o motivo de cada recusa |
 | Nome da CI mantido | "CI - Souzas Desk" é o nome do *workflow* e "PowerShell 5.1 - Quality Checks" é o nome do *job*; são níveis diferentes, e regras de proteção de branch usam o nome do job, então renomear tem custo sem ganho |
-| Authenticode fora da v0.1.3 | Exige certificado de assinatura de código confiável (custo e validação de identidade); a integridade do pacote continua garantida pelo SHA256 publicado |
+| Authenticode fora da v0.1.3 | Exige certificado de assinatura de código confiável (custo e chave em hardware); autoassinado não é confiável em outros computadores. O SHA256 publicado detecta download corrompido, mas não publicação adulterada, porque fica na mesma página do zip. Decidido com o autor: atestado de procedência do GitHub na v0.1.4 (Issue #36) |
 | Acentos só em Markdown | Strings do console seguem sem acentos (codificação do console no PS 5.1); o `NOTICE` não foi alterado por ser texto jurídico conferido literalmente |
 
 ### Testes automatizados
@@ -227,6 +227,7 @@ O PSScriptAnalyzer 1.25.0 foi instalado localmente (`-Scope CurrentUser`) com a 
 
 - Validação manual do pacote da release pelo autor.
 - Release v0.1.3 com o próprio `New-SDRelease.ps1`.
+- v0.1.4: atestado de procedência do pacote (Issue #36).
 
 ---
 
