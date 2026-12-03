@@ -8,10 +8,12 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
-## [Não lançado]
+## [0.1.3] - 2026-12-02
 
 ### Adicionado
 
+- `CLAUDE.md` com as regras do projeto e o processo de release para sessões com assistentes de IA (#26).
+- Seção `[Não lançado]` no topo do CHANGELOG, preenchida a cada PR e convertida na entrada da versão pelo `New-SDRelease.ps1`.
 - Script `build/New-SDRelease.ps1`: prepara os arquivos de uma nova versão (manifesto, README, CHANGELOG e ROADMAP), valida tudo antes de gravar, suporta `-WhatIf` e roda os testes (#30).
 - Teste `Release.Tests.ps1`, executado na CI de todo PR, sobre cópias temporárias do repositório (#30).
 

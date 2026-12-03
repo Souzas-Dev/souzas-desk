@@ -6,7 +6,7 @@
 
 **Diagnóstico, automação e suporte técnico para ambientes Windows com PowerShell.**
 
-![Version](https://img.shields.io/badge/Version-0.1.2-blue)
+![Version](https://img.shields.io/badge/Version-0.1.3-blue)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows)
 ![Status](https://img.shields.io/badge/Status-MVP-orange)
@@ -41,7 +41,7 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 - Manter registros locais das operações.
 - Evoluir para uma plataforma modular de suporte.
 
-> **Versão atual:** a v0.1.2 é um MVP de diagnóstico. Não executa reparos nem altera configurações do Windows.
+> **Versão atual:** a v0.1.3 é um MVP de diagnóstico. Não executa reparos nem altera configurações do Windows.
 
 ---
 
@@ -87,15 +87,15 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 2. Confira a integridade do pacote. Os dois valores exibidos devem ser idênticos:
 
 ```powershell
-(Get-FileHash .\SouzasDesk-v0.1.2.zip -Algorithm SHA256).Hash.ToLower()
-Get-Content .\SouzasDesk-v0.1.2.zip.sha256
+(Get-FileHash .\SouzasDesk-v0.1.3.zip -Algorithm SHA256).Hash.ToLower()
+Get-Content .\SouzasDesk-v0.1.3.zip.sha256
 ```
 
 3. Desbloqueie o zip e extraia:
 
 ```powershell
-Unblock-File .\SouzasDesk-v0.1.2.zip
-Expand-Archive .\SouzasDesk-v0.1.2.zip -DestinationPath .\SouzasDesk
+Unblock-File .\SouzasDesk-v0.1.3.zip
+Expand-Archive .\SouzasDesk-v0.1.3.zip -DestinationPath .\SouzasDesk
 cd .\SouzasDesk
 ```
 
@@ -135,7 +135,7 @@ Se a política de execução impedir o script, consulte o [guia de iniciantes](d
 
 ```text
 ================================================
-            SOUZAS DESK | v0.1.2
+            SOUZAS DESK | v0.1.3
           Windows Support Toolkit
                 By Souzas Dev
 ================================================
@@ -278,6 +278,7 @@ Consulte a [política de segurança](docs/SEGURANCA.md).
 | v0.1 | Estrutura modular, diagnóstico básico e documentação | Implementada |
 | v0.1.1 | Melhorias de estabilidade, erros e testes | Implementada |
 | v0.1.2 | Versão centralizada, dados em LOCALAPPDATA e releases empacotadas | Implementada |
+| v0.1.3 | Processo de release e documentação | Implementada |
 | v0.2 | Diagnósticos ampliados de rede, drivers e impressoras | Planejada |
 | v0.3 | Assistentes de reparo com confirmação e segurança | Planejada |
 | v0.4 | Interface gráfica para Windows | Planejada |
