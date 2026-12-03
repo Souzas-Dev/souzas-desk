@@ -58,7 +58,6 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 - [ ] Migrar testes para Pester 5 com mocks.
 - [ ] Validar também no PowerShell 7.
 - [ ] Assinar scripts com Authenticode (exige certificado de assinatura de código confiável).
-- [ ] Atestado de procedência do pacote com GitHub artifact attestations, planejado para a v0.1.4 (Issue #36).
 
 ## v0.1.3 — Processo de release e documentação
 
@@ -68,6 +67,13 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 - [x] Seção `[Não lançado]` no CHANGELOG, registrada a cada PR.
 - [x] Acentuação padronizada na documentação (Issue #32).
 - [x] Validação manual do pacote: opções 1 a 4, gravação em `%LOCALAPPDATA%` e `-DataFolder`.
+
+## v0.1.4 — Procedência do pacote
+
+- [x] Gerar atestado de procedência do zip no workflow de release (Issue #36).
+- [x] Verificar o atestado antes de publicar a release.
+- [x] Testar em todo PR os controles de segurança dos workflows.
+- [x] Documentar a verificação para quem baixa o pacote.
 
 ## v0.2 — Diagnósticos ampliados
 

@@ -49,6 +49,10 @@ try {
         if ($Notas -notcontains 'Projeto original: Souzas Dev.') {
             $Falhas += 'As notas nao terminam com a autoria do projeto.'
         }
+        $Atestado = 'gh attestation verify SouzasDesk-v{0}.zip --repo Souzas-Dev/souzas-desk' -f $Version
+        if (@($Notas | Where-Object { $_.Contains($Atestado) }).Count -ne 1) {
+            $Falhas += 'As notas nao ensinam a verificar o atestado de procedencia do zip da versao.'
+        }
         if ($Notas.Count -eq 0 -or [string]::IsNullOrWhiteSpace($Notas[0])) {
             $Falhas += 'As notas reais comecam com linha em branco.'
         }

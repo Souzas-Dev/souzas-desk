@@ -8,6 +8,16 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
+## [Não lançado]
+
+### Adicionado
+
+- Atestado de procedência do pacote zip (`actions/attest`, SLSA via Sigstore), gerado e verificado com `gh attestation verify` no workflow de release antes de publicar (#36).
+- Teste `Workflow.Tests.ps1`, executado em todo PR: permissões mínimas, escrita e `id-token` só no job de release, checkout sem credenciais persistidas, action de atestado fixada por SHA, ordem pacote → atestado → verificação → publicação e todos os testes chamados pela CI (#36).
+- Instruções de verificação do atestado no README, na política de segurança e nas notas de cada release (#36).
+
+---
+
 ## [0.1.3] - 2026-12-02
 
 ### Adicionado

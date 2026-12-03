@@ -88,6 +88,12 @@ jobs:
           & .\tests\Release.Tests.ps1
           if (-not $?) { exit 1 }
 
+      - name: Testar seguranca dos workflows
+        shell: powershell
+        run: |
+          & .\tests\Workflow.Tests.ps1
+          if (-not $?) { exit 1 }
+
       - name: Testar geracao do pacote
         shell: powershell
         run: |

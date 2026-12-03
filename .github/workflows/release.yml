@@ -21,8 +21,13 @@ jobs:
     needs: ci
     runs-on: windows-2022
     timeout-minutes: 10
+    # contents: write publica a release. id-token e attestations geram o
+    # atestado de procedencia (Issue #36) e valem somente neste job; o
+    # workflow e o job de CI continuam com contents: read.
     permissions:
       contents: write
+      id-token: write
+      attestations: write
 
     steps:
       - name: Checkout
@@ -48,6 +53,32 @@ jobs:
           $Pkg = & .\build\New-SDPackage.ps1
           "zip=$($Pkg.ZipPath)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "sha=$($Pkg.HashPath)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      # Atestado de procedencia (SLSA) assinado via Sigstore com a identidade
+      # OIDC deste workflow: prova que o zip saiu deste repositorio, deste
+      # workflow e desta tag. Fixado por SHA do commit da versao v4.2.2,
+      # porque o job tem permissoes de escrita e id-token.
+      - name: Gerar atestado de procedencia
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        # Caminho relativo com "/": o campo aceita glob, e barras invertidas
+        # do caminho absoluto do Windows seriam lidas como escape.
+        with:
+          subject-path: dist/SouzasDesk-v*.zip
+
+      # Confere o atestado como o usuario conferiria, antes de publicar.
+      # Se a verificacao falhar, a release nao e criada.
+      - name: Verificar atestado de procedencia
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP_PATH: ${{ steps.package.outputs.zip }}
+        run: |
+          gh attestation verify $env:ZIP_PATH `
+            --repo $env:GITHUB_REPOSITORY `
+            --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/release.yml" `
+            --source-ref $env:GITHUB_REF `
+            --deny-self-hosted-runners
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Extrair notas do CHANGELOG
         shell: powershell

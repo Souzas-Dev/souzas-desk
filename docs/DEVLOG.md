@@ -241,6 +241,37 @@ Executada pelo autor em 2026-12-02, com o pacote `SouzasDesk-v0.1.3.zip` gerado 
 
 ---
 
+## 2026-12-03 — Atestado de procedência do pacote (v0.1.4, Issue #36)
+
+### Objetivo
+
+Permitir que quem baixa o zip confirme que ele foi gerado pelo workflow oficial deste repositório. O SHA256 publicado detecta download corrompido, mas não uma publicação adulterada, porque fica na mesma página do zip.
+
+### Decisões técnicas
+
+| Decisão | Justificativa |
+|---|---|
+| `actions/attest` em vez de `attest-build-provenance` | Desde a v4, `attest-build-provenance` é só um invólucro; a documentação recomenda `actions/attest` para implementações novas |
+| Action fixada pelo SHA do commit (`v4.2.2`) | O job tem `contents: write` e `id-token: write`; uma tag de versão pode ser movida, o SHA não |
+| Permissões só `id-token: write` e `attestations: write`, no job de release | São as necessárias para assinar e gravar o atestado. `artifact-metadata: write` ficou de fora: só serve para registro de armazenamento, que exige `push-to-registry` (contêineres) |
+| `subject-path: dist/SouzasDesk-v*.zip` | Caminho relativo com `/`; o campo aceita glob, e barras invertidas do caminho absoluto do Windows seriam lidas como escape |
+| Verificar o atestado antes de publicar | `gh attestation verify` com `--signer-workflow`, `--source-ref` e `--deny-self-hosted-runners`: se o atestado não for válido, a release não é criada |
+| `tests/Workflow.Tests.ps1` | A regra do projeto exige teste em todo PR para lógica que só roda em tag; o teste lê os workflows e confere permissões, credenciais, SHA, caminho e ordem dos passos |
+| Authenticode continua como limitação | O atestado prova a origem no pipeline, não a identidade do autor por certificado |
+
+### Testes
+
+- `Workflow.Tests.ps1` detectou, na primeira execução, um defeito real: um `\t` mal escapado no script de edição gravou uma tabulação no `ci.yml`, e a CI não executaria o teste novo.
+- Testes de mutação nos workflows: 8 defeitos inseridos de propósito (permissão extra, action por tag, `subject-path` errado, `id-token` no CI, verificação sem `--signer-workflow`, `persist-credentials: true`, escrita no nível do workflow, passo de verificação ausente). Todos detectados.
+- Suíte completa no Windows PowerShell 5.1: resultado registrado no PR.
+
+### Limitações
+
+- O atestado só é gerado e verificado de verdade no envio da tag `v0.1.4`; o teste dos workflows confere a configuração, não a execução no GitHub.
+- As demais actions (`checkout`, `cache`) seguem fixadas por tag de versão.
+
+---
+
 ## Modelo para novas sessões
 
 Copie esta estrutura sempre que registrar uma sessão real de desenvolvimento:
