@@ -158,7 +158,10 @@ if (-not $Found) { throw 'ModuleVersion nao encontrado no manifesto.' }
 $Readme = Read-SDTextFile -Path $Paths.Readme
 Edit-SDLiteral -File $Readme -Old "badge/Version-$Previous-" -New "badge/Version-$Version-" -Description 'Badge de versao'
 Edit-SDLiteral -File $Readme -Old "SOUZAS DESK | v$Previous" -New "SOUZAS DESK | v$Version" -Description 'Menu de exemplo'
-Edit-SDLiteral -File $Readme -Old "a v$Previous " -New "a v$Version " -Description 'Aviso de versao atual'
+# Ancorado no rotulo completo: "a vX.Y.Z " sozinho tambem casaria com
+# "da vX.Y.Z " em frases historicas do README (Issue #39).
+$Aviso = '**Vers' + [char]0x00E3 + 'o atual:** a v'
+Edit-SDLiteral -File $Readme -Old "$Aviso$Previous " -New "$Aviso$Version " -Description 'Aviso de versao atual'
 Edit-SDLiteral -File $Readme -Old "SouzasDesk-v$Previous.zip" -New "SouzasDesk-v$Version.zip" -Description 'Exemplos do pacote zip'
 $Row = '| v{0} | {1} | Implementada |' -f $Version, $Focus
 Add-SDVersionRow -File $Readme -Previous $Previous -Row $Row
