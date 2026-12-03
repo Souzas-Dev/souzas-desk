@@ -264,6 +264,8 @@ Permitir que quem baixa o zip confirme que ele foi gerado pelo workflow oficial 
 - `Workflow.Tests.ps1` detectou, na primeira execução, um defeito real: um `\t` mal escapado no script de edição gravou uma tabulação no `ci.yml`, e a CI não executaria o teste novo.
 - Testes de mutação nos workflows: 8 defeitos inseridos de propósito (permissão extra, action por tag, `subject-path` errado, `id-token` no CI, verificação sem `--signer-workflow`, `persist-credentials: true`, escrita no nível do workflow, passo de verificação ausente). Todos detectados.
 - Suíte completa no Windows PowerShell 5.1: resultado registrado no PR.
+- Na preparação da release, a revisão do diff gerado pelo `New-SDRelease.ps1` mostrou que ele trocaria "o pacote da v0.1.3 foi validado" por v0.1.4 no README. Corrigido antes de qualquer commit (Issue #39), com regressão no `Release.Tests.ps1`.
+- `git diff v0.1.3 -- src Start-SouzasDesk.ps1` vazio: o código do aplicativo não mudou, então a validação manual da v0.1.3 continua valendo.
 
 ### Limitações
 

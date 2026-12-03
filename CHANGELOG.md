@@ -8,7 +8,7 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
-## [Não lançado]
+## [0.1.4] - 2026-12-03
 
 ### Adicionado
 
@@ -19,6 +19,17 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 ### Corrigido
 
 - `New-SDRelease.ps1` trocava a versão em frases históricas do README que continham "da vX.Y.Z "; a substituição do aviso de versão atual passa a usar o rótulo completo (#39).
+
+### Validação
+
+- Código do aplicativo (`src/` e `Start-SouzasDesk.ps1`) sem alterações desde a v0.1.3, validada manualmente em 2026-12-02; esta versão muda apenas o pipeline de release, os testes e a documentação.
+- Atestado de procedência verificado pelo próprio workflow antes da publicação.
+
+### Limitações
+
+- Releases até a v0.1.3 não têm atestado de procedência.
+- Scripts ainda não possuem assinatura digital (Authenticode).
+- As actions `checkout` e `cache` seguem fixadas por tag de versão; apenas a action de atestado é fixada por SHA.
 
 ---
 

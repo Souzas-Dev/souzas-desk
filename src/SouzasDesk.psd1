@@ -5,7 +5,7 @@
     # Fonte unica da versao do Souzas Desk.
     # Ao publicar uma nova versao, altere somente ModuleVersion
     # e registre a entrada correspondente no CHANGELOG.md.
-    ModuleVersion        = '0.1.3'
+    ModuleVersion        = '0.1.4'
 
     GUID                 = '80602862-435f-4581-8ed6-b079b6e2032d'
     Author               = 'Souzas Dev'
