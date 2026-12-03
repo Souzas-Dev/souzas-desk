@@ -16,6 +16,10 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 - Teste `Workflow.Tests.ps1`, executado em todo PR: permissões mínimas, escrita e `id-token` só no job de release, checkout sem credenciais persistidas, action de atestado fixada por SHA, ordem pacote → atestado → verificação → publicação e todos os testes chamados pela CI (#36).
 - Instruções de verificação do atestado no README, na política de segurança e nas notas de cada release (#36).
 
+### Corrigido
+
+- `New-SDRelease.ps1` trocava a versão em frases históricas do README que continham "da vX.Y.Z "; a substituição do aviso de versão atual passa a usar o rótulo completo (#39).
+
 ---
 
 ## [0.1.3] - 2026-12-02

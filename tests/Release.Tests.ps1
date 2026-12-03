@@ -83,6 +83,9 @@ $RealAntes = Get-SDTreeHash -Path $Root
 try {
     Write-Host '[1/7] Preparando a proxima versao numa copia...'
     $Copy = Copy-SDRepository -Name 'ok'
+    # Frase historica com a versao atual: nao pode ser trocada (Issue #39).
+    $Historico = "Registro historico: o pacote da v$Current foi validado manualmente."
+    [System.IO.File]::AppendAllText((Join-Path $Copy 'README.md'), ($Historico + "`n"), (New-Object System.Text.UTF8Encoding($false)))
     $ChangelogPath = Join-Path $Copy 'CHANGELOG.md'
     $Linhas = @(Get-Content -LiteralPath $ChangelogPath -Encoding UTF8)
     if ($Linhas -notcontains $Rotulo) {
@@ -104,7 +107,11 @@ try {
         $Falhas += ('Version.Tests.ps1 falhou na copia: {0}' -f $_.Exception.Message)
     }
     $Readme = Get-Content -LiteralPath (Join-Path $Copy 'README.md') -Raw -Encoding UTF8
-    foreach ($Trecho in @("a v$Next ", "SouzasDesk-v$Next.zip", "| v$Next | Foco de teste | Implementada |")) {
+    if (-not $Readme.Contains($Historico)) {
+        $Falhas += 'Frase historica com a versao anterior foi alterada no README.'
+    }
+    $AvisoNovo = '**Vers' + [char]0x00E3 + "o atual:** a v$Next "
+    foreach ($Trecho in @($AvisoNovo, "SouzasDesk-v$Next.zip", "| v$Next | Foco de teste | Implementada |")) {
         if (-not $Readme.Contains($Trecho)) { $Falhas += "README sem o trecho: $Trecho" }
     }
     if ($Readme.Contains("SouzasDesk-v$Current.zip")) {
