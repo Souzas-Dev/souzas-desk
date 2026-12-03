@@ -36,6 +36,7 @@ Execute no Windows PowerShell 5.1:
     .\tests\Version.Tests.ps1
     .\tests\License.Tests.ps1
     .\tests\ReleaseNotes.Tests.ps1
+    .\tests\Release.Tests.ps1
     .\tests\Lint.Tests.ps1
 
 O teste de lint requer PSScriptAnalyzer 1.25.0.
@@ -48,16 +49,26 @@ A versão fica somente em `ModuleVersion` no arquivo
 `src/SouzasDesk.psd1`. Não escreva números de versão
 no código.
 
-Ao preparar uma nova versão, atualize no mesmo PR:
+Durante o desenvolvimento, registre cada mudança na seção
+`## [Não lançado]` do topo do `CHANGELOG.md`.
 
-- `ModuleVersion` em `src/SouzasDesk.psd1`;
-- nova entrada no topo do `CHANGELOG.md`;
-- badge, exemplo do menu e tabela de roadmap do `README.md`;
-- tabela de versões do `docs/ROADMAP.md`;
-- registro em `docs/DEVLOG.md`.
+Ao preparar uma nova versão, na branch `release/vX.Y.Z`:
 
-O `Version.Tests.ps1` falha se algum desses pontos
-divergir. A publicação é descrita em docs/GIT-GITHUB.md.
+    .\build\New-SDRelease.ps1 -Version X.Y.Z -Focus 'Foco da versao' -WhatIf
+    .\build\New-SDRelease.ps1 -Version X.Y.Z -Focus 'Foco da versao'
+
+O script atualiza `ModuleVersion`, o badge, o exemplo do menu,
+o aviso de versão atual, os exemplos do zip e a tabela de
+roadmap do `README.md`, a tabela do `docs/ROADMAP.md` e
+transforma `[Não lançado]` na entrada `## [X.Y.Z] - AAAA-MM-DD`
+do CHANGELOG (ou cria um esqueleto com `- TODO`, que as notas
+da release recusam até ser preenchido). Depois roda todos os
+testes. Ele não faz commit, branch nem tag.
+
+Complete à mão o registro em `docs/DEVLOG.md`.
+
+O `Version.Tests.ps1` falha se a versão divergir entre
+manifesto, README, CHANGELOG e ROADMAP. A publicação é descrita em docs/GIT-GITHUB.md.
 
 ## Licença das contribuições
 

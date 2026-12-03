@@ -159,14 +159,14 @@ Antes de desfazer alterações, confira o estado do repositório para não perde
 
 ## 9. Publicar uma nova versão
 
-1. Em uma branch, altere `ModuleVersion` em `src/SouzasDesk.psd1` e atualize CHANGELOG, README, ROADMAP e DEVLOG (veja `CONTRIBUTING.md`).
-2. Rode `.\tests\Version.Tests.ps1` e os demais testes.
+1. Na branch `release/vX.Y.Z`, rode `.\build\New-SDRelease.ps1 -Version X.Y.Z -Focus '...'`: ele atualiza manifesto, README, CHANGELOG e ROADMAP (veja `CONTRIBUTING.md`). Complete o DEVLOG.
+2. O script roda todos os testes ao final; confira se todos passaram.
 3. Abra o Pull Request, aguarde o CI e faça o merge na `main`.
 4. Crie e envie a tag a partir da `main` atualizada:
 
 ```powershell
 git switch main
-git pull
+git pull --ff-only
 git tag -a v0.1.2 -m "Souzas Desk v0.1.2"
 git push origin v0.1.2
 ```

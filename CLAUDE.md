@@ -58,6 +58,7 @@ Ações críticas ou difíceis de desfazer. O restante do fluxo (Issue, branch, 
 ## Testes
 
 - Scripts simples (não Pester) em `tests/*.Tests.ps1`, todos chamados por passos do `.github/workflows/ci.yml`.
+- Registre cada mudança na seção `## [Não lançado]` do CHANGELOG.
 - Antes de abrir PR, rode **todos** no Windows PowerShell 5.1 e cole o resultado no PR:
 
   ```powershell
@@ -93,7 +94,7 @@ Mantenha coerentes com cada mudança: `README.md`, `CONTRIBUTING.md`, `docs/ARQU
 ## Processo de release (versão X.Y.Z)
 
 1. Abra uma Issue e a branch `release/vX.Y.Z`.
-2. Atualize `ModuleVersion`, o badge e o exemplo de menu do README, a entrada `## [X.Y.Z] - AAAA-MM-DD` do CHANGELOG, o ROADMAP (e o DEVLOG).
+2. Rode `.\build\New-SDRelease.ps1 -Version X.Y.Z -Focus '...'` (teste antes com `-WhatIf`): atualiza `ModuleVersion`, README, a entrada `## [X.Y.Z] - AAAA-MM-DD` do CHANGELOG (a partir de `## [Não lançado]`) e o ROADMAP, e roda todos os testes. Complete o DEVLOG à mão.
 3. Rode todos os testes, abra o PR e aguarde a CI verde.
 4. **Autorização do autor** → merge → atualize a `main` (rotina pós-merge acima).
 5. **Autorização do autor** → crie e envie a tag a partir da `main` atualizada:

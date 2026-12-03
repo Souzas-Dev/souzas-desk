@@ -10,6 +10,11 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Script `build/New-SDRelease.ps1`: prepara os arquivos de uma nova versão (manifesto, README, CHANGELOG e ROADMAP), valida tudo antes de gravar, suporta `-WhatIf` e roda os testes (#30).
+- Teste `Release.Tests.ps1`, executado na CI de todo PR, sobre cópias temporárias do repositório (#30).
+
 ### Corrigido
 
 - Notas de release sem linhas em branco extras no início, no fim e antes das seções fixas (#28).
