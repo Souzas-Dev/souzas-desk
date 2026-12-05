@@ -26,7 +26,7 @@ um canal privado sem revelar os detalhes da falha.
 - Revisão antes de executar scripts.
 - Diagnósticos seguros por padrão.
 - Proteção de informações locais.
-- Confirmação antes de futuras ações de reparo.
+- Reparos só com simulação prévia, confirmação digitada e registro (opção 14).
 
 ## Limitações
 

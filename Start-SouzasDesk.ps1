@@ -7,7 +7,9 @@
     Souzas Desk - menu de diagnosticos para Windows.
 .DESCRIPTION
     Ponto de entrada. Importa o modulo SouzasDesk e exibe opcoes de leitura/diagnostico.
-    Nao requer elevacao e nao modifica configuracoes do Windows.
+    As opcoes 1 a 13 sao somente leitura e nao requerem elevacao.
+    A opcao 14 (assistente de reparo) altera o Windows: mostra a simulacao,
+    exige digitar SIM e, quando o reparo pede, administrador.
 .PARAMETER DataFolder
     Pasta onde relatorios e logs sao gravados.
     Padrao: %LOCALAPPDATA%\SouzasDesk. O Iniciar-SouzasDesk.cmd usa a
@@ -50,6 +52,9 @@ if (-not [string]::IsNullOrWhiteSpace($Technician)) {
 if ([string]::IsNullOrWhiteSpace($DataFolder)) {
     $DataFolder = Get-SDDefaultDataFolder
 }
+
+# Definido pelo assistente de reparo quando reabre o Souzas Desk como administrador.
+$script:ExitAfterAction = $false
 
 # Ultima empresa atendida: evita digitar de novo a cada maquina.
 $LastCompanyFile = Join-Path $DataFolder 'ultima-empresa.txt'
@@ -148,15 +153,217 @@ function Show-SDMenu {
     Write-Host '  [11] Eventos criticos recentes'
     Write-Host '  [12] Diagnostico completo + relatorio HTML'
     Write-Host '  [13] Relatorio consolidado da empresa'
+    Write-Host '  [14] Assistente de reparo (ALTERA o Windows)' -ForegroundColor Yellow
     Write-Host '  [0]  Sair'
     Write-Host '------------------------------------------------'
-    Write-Host 'Modo: diagnostico (sem alteracoes no Windows)' -ForegroundColor Green
+    Write-Host 'Opcoes 1 a 13: somente leitura. Opcao 14: reparos com confirmacao.' -ForegroundColor Green
+    $Mode = 'usuario comum'
+    if (Test-SDAdministrator) { $Mode = 'ADMINISTRADOR' }
+    Write-Host ('Sessao: {0}' -f $Mode) -ForegroundColor DarkGray
     Write-Host ('Dados locais: {0}' -f $DataFolder) -ForegroundColor DarkGray
     Write-Host '------------------------------------------------'
     foreach ($Line in $LegalNotice) {
         Write-Host $Line -ForegroundColor DarkGray
     }
     Write-Host ''
+}
+
+function Read-SDChoice {
+    # Le um numero entre 1 e Max; 0 ou vazio cancela (retorna 0).
+    param([Parameter(Mandatory = $true)][string]$Prompt, [Parameter(Mandatory = $true)][int]$Max)
+
+    $Text = ([string](Read-Host $Prompt)).Trim()
+    $Number = 0
+    if ([int]::TryParse($Text, [ref]$Number) -and $Number -ge 1 -and $Number -le $Max) {
+        return $Number
+    }
+    return 0
+}
+
+function Confirm-SDTyped {
+    # Exige que o usuario digite SIM (maiusculas) para continuar.
+    param([Parameter(Mandatory = $true)][string]$Prompt)
+    return ([string](Read-Host $Prompt)).Trim() -ceq 'SIM'
+}
+
+function Open-SDElevatedSession {
+    # Reabre o Souzas Desk como administrador (o Windows mostra o aviso do UAC).
+    $Arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $PSCommandPath),
+        '-DataFolder', ('"{0}"' -f $DataFolder))
+    if (-not [string]::IsNullOrWhiteSpace($Technician)) {
+        $Arguments += @('-Technician', ('"{0}"' -f $Technician))
+    }
+    try {
+        Start-Process -FilePath 'powershell.exe' -ArgumentList $Arguments -Verb RunAs -ErrorAction Stop | Out-Null
+        return $true
+    }
+    catch {
+        Write-Warning 'A elevacao foi cancelada ou recusada.'
+        return $false
+    }
+}
+
+function Invoke-SDRepairAssistant {
+    Write-Host 'ASSISTENTE DE REPARO' -ForegroundColor Yellow
+    Write-Host 'Os reparos ALTERAM o Windows. Cada um mostra a simulacao antes e so executa se voce digitar SIM.'
+    Write-Host 'Obtenha autorizacao do responsavel pelo computador antes de continuar.' -ForegroundColor Yellow
+
+    $IsAdmin = Test-SDAdministrator
+    if (-not $IsAdmin) {
+        Write-Host ''
+        Write-Host 'Esta sessao nao e de administrador: so a limpeza de temporarios do usuario esta disponivel.' -ForegroundColor Yellow
+        $Answer = ([string](Read-Host 'Reabrir o Souzas Desk como administrador? (s/N)')).Trim()
+        if ($Answer -eq 's' -or $Answer -eq 'S') {
+            if (Open-SDElevatedSession) {
+                Write-Host 'Uma nova janela de administrador foi aberta. Esta janela sera fechada.'
+                $script:ExitAfterAction = $true
+                return
+            }
+        }
+    }
+
+    Write-Host ''
+    Write-Host 'Analisando o computador para sugerir reparos. Aguarde...'
+    $Summary = Get-SDDiagnosticSummary -ShowProgress
+    $Suggested = @(Get-SDRepairSuggestion -Summary $Summary)
+    $Catalog = @(Get-SDRepairCatalog)
+
+    Write-Host ''
+    Write-Host 'Reparos disponiveis:' -ForegroundColor Cyan
+    for ($Index = 0; $Index -lt $Catalog.Count; $Index++) {
+        $Item = $Catalog[$Index]
+        $Flags = New-Object System.Collections.ArrayList
+        [void]$Flags.Add(('risco {0}' -f (ConvertTo-SDPlainText $Item.Risco).ToLowerInvariant()))
+        if ($Item.RequerAdmin) { [void]$Flags.Add('admin') }
+        if ($Item.Reinicio) { [void]$Flags.Add('exige reiniciar') }
+        $Mark = ''
+        $Color = 'Gray'
+        if (@($Suggested | Where-Object { $_.Id -eq $Item.Id }).Count -gt 0) {
+            $Mark = ' <- SUGERIDO'
+            $Color = 'Yellow'
+        }
+        if ($Item.RequerAdmin -and -not $IsAdmin) {
+            $Color = 'DarkGray'
+        }
+        Write-Host ('  [{0}] {1} ({2}){3}' -f ($Index + 1), (ConvertTo-SDPlainText $Item.Nome), ($Flags -join ', '), $Mark) -ForegroundColor $Color
+    }
+    foreach ($Suggestion in $Suggested) {
+        Write-Host ('  Motivo da sugestao {0}: {1}' -f $Suggestion.Id, (ConvertTo-SDPlainText $Suggestion.Motivo)) -ForegroundColor DarkYellow
+    }
+
+    $Choice = Read-SDChoice -Prompt 'Escolha o reparo (0 para voltar)' -Max $Catalog.Count
+    if ($Choice -eq 0) {
+        return
+    }
+    $Repair = $Catalog[$Choice - 1]
+    Write-Host ''
+    Write-Host (ConvertTo-SDPlainText $Repair.Nome) -ForegroundColor Cyan
+    Write-Host ('O que faz: {0}' -f (ConvertTo-SDPlainText $Repair.OQueFaz))
+    Write-Host ('Risco: {0} | Administrador: {1} | Reinicio: {2} | Tempo: {3}' -f (ConvertTo-SDPlainText $Repair.Risco),
+        $(if ($Repair.RequerAdmin) { 'sim' } else { 'nao' }), $(if ($Repair.Reinicio) { 'sim' } else { 'nao' }), (ConvertTo-SDPlainText $Repair.Tempo))
+
+    if ($Repair.RequerAdmin -and -not $IsAdmin) {
+        Write-Warning 'Este reparo exige administrador. Use a opcao 14 novamente e aceite reabrir como administrador.'
+        return
+    }
+
+    $Target = ''
+    $IncludeRecycleBin = $false
+    switch ($Repair.Id) {
+        'INICIAR_SERVICO' {
+            $Services = @(Get-SDRepairableService)
+            if ($Services.Count -eq 0) {
+                Write-Host 'Nenhum servico automatico parado.' -ForegroundColor Green
+                return
+            }
+            for ($Index = 0; $Index -lt $Services.Count; $Index++) {
+                Write-Host ('  [{0}] {1} - {2}' -f ($Index + 1), $Services[$Index].Servico, (ConvertTo-SDPlainText $Services[$Index].Descricao))
+            }
+            Write-Host 'Alguns servicos iniciam sob demanda e param sozinhos; prefira os ligados ao problema relatado.' -ForegroundColor DarkGray
+            $Pick = Read-SDChoice -Prompt 'Qual servico iniciar? (0 para voltar)' -Max $Services.Count
+            if ($Pick -eq 0) { return }
+            $Target = $Services[$Pick - 1].Servico
+        }
+        'REINICIAR_DISPOSITIVO' {
+            $Devices = @(Get-SDRepairableDevice)
+            if ($Devices.Count -eq 0) {
+                Write-Host 'Nenhum dispositivo com erro que o assistente possa reiniciar.' -ForegroundColor Green
+                return
+            }
+            for ($Index = 0; $Index -lt $Devices.Count; $Index++) {
+                Write-Host ('  [{0}] {1} (classe {2}, codigo {3})' -f ($Index + 1), (ConvertTo-SDPlainText $Devices[$Index].Dispositivo), $Devices[$Index].Classe, $Devices[$Index].Codigo)
+            }
+            $Pick = Read-SDChoice -Prompt 'Qual dispositivo reiniciar? (0 para voltar)' -Max $Devices.Count
+            if ($Pick -eq 0) { return }
+            $Target = $Devices[$Pick - 1].InstanceId
+            if ($Devices[$Pick - 1].Classe -eq 'Net' -or $Devices[$Pick - 1].Classe -eq 'Display') {
+                Write-Warning 'Reiniciar adaptador de rede ou de video pode derrubar o acesso remoto ou apagar a tela por instantes.'
+            }
+        }
+        'RENOVAR_IP' {
+            Write-Warning 'A conexao pode cair por alguns segundos. Em acesso remoto, a sessao pode ser encerrada.'
+        }
+        'RESET_REDE' {
+            $Static = @(Get-SDStaticIpInterface)
+            if ($Static.Count -gt 0) {
+                Write-Warning ('Adaptadores com IP fixo: {0}. A redefinicao pode apagar essa configuracao; anote-a antes.' -f ($Static -join ', '))
+            }
+            Write-Warning 'Proxy, VPN e outras configuracoes manuais de rede podem precisar ser refeitas. O computador precisara reiniciar.'
+        }
+        'LIMPEZA_TEMP' {
+            $Answer = ([string](Read-Host 'Esvaziar tambem a Lixeira? Os arquivos NAO poderao ser recuperados (s/N)')).Trim()
+            $IncludeRecycleBin = ($Answer -eq 's' -or $Answer -eq 'S')
+        }
+        'REPARO_SISTEMA' {
+            Write-Warning 'Pode levar de 15 a 60 minutos. Nao feche a janela nem desligue o computador.'
+        }
+    }
+
+    Write-Host ''
+    Write-Host 'SIMULACAO (nada sera alterado):' -ForegroundColor Cyan
+    $Preview = Invoke-SDRepair -Id $Repair.Id -Target $Target -DataFolder $DataFolder -IncludeRecycleBin:$IncludeRecycleBin -WhatIf
+    Write-Host ('Resultado da simulacao: {0}' -f (ConvertTo-SDPlainText $Preview.Detalhe)) -ForegroundColor DarkGray
+    if ($Preview.Resultado -eq 'NADA A FAZER' -or $Preview.Resultado -eq 'FALHA') {
+        return
+    }
+
+    Write-Host ''
+    if (-not (Confirm-SDTyped -Prompt 'Digite SIM para executar o reparo (qualquer outra resposta cancela)')) {
+        Write-Host 'Reparo cancelado. Nada foi alterado.'
+        return
+    }
+
+    if ($Repair.PontoRestauracao) {
+        Write-Host 'Criando ponto de restauracao...'
+        $Point = Checkpoint-SDRestorePoint -Description ('Souzas Desk - antes de {0}' -f (ConvertTo-SDPlainText $Repair.Nome))
+        Write-Host (ConvertTo-SDPlainText $Point.Detalhe)
+        if (-not $Point.Criado) {
+            Write-Warning 'Sem ponto de restauracao, nao sera possivel desfazer pelo Windows.'
+            if (-not (Confirm-SDTyped -Prompt 'Digite SIM para continuar mesmo assim')) {
+                Write-Host 'Reparo cancelado. Nada foi alterado.'
+                return
+            }
+        }
+    }
+
+    $Result = Invoke-SDRepair -Id $Repair.Id -Target $Target -DataFolder $DataFolder -IncludeRecycleBin:$IncludeRecycleBin
+    $Color = 'Green'
+    if ($Result.Resultado -eq 'FALHA') { $Color = 'Red' }
+    Write-Host ''
+    Write-Host ('Resultado: {0} - {1}' -f $Result.Resultado, (ConvertTo-SDPlainText $Result.Detalhe)) -ForegroundColor $Color
+    if ($Result.ReiniciarNecessario) {
+        Write-Host 'Reinicie o computador para concluir o reparo.' -ForegroundColor Yellow
+    }
+
+    $Again = ([string](Read-Host 'Rodar o diagnostico de novo para conferir? (s/N)')).Trim()
+    if ($Again -eq 's' -or $Again -eq 'S') {
+        $After = Get-SDDiagnosticSummary -ShowProgress
+        $Alerts = @($After.Alertas)
+        Write-Host ('Pontos de atencao agora: {0} (antes: {1})' -f $Alerts.Count, @($Summary.Alertas).Count) -ForegroundColor Cyan
+        foreach ($Alert in $Alerts) {
+            Write-Host ('  - {0}' -f (ConvertTo-SDPlainText $Alert.Mensagem)) -ForegroundColor Yellow
+        }
+    }
 }
 
 function Invoke-SDMenuAction {
@@ -353,6 +560,12 @@ while ($true) {
                 if ($Open.Trim() -eq 's' -or $Open.Trim() -eq 'S') {
                     Invoke-Item -LiteralPath $ReportPath
                 }
+            }
+        }
+        '14' {
+            Invoke-SDMenuAction -ActionCode 'REPARO' -Action { Invoke-SDRepairAssistant }
+            if ($script:ExitAfterAction) {
+                return
             }
         }
         '0' {

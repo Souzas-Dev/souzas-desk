@@ -11,7 +11,7 @@
     Author               = 'Souzas Dev'
     CompanyName          = 'Souzas Dev'
     Copyright            = '(c) 2026 Eduardo Souza (Souzas Dev). GPL-3.0-only com termos adicionais (Secao 7). By Souzas Dev.'
-    Description          = 'Souzas Desk - Windows Support Toolkit. Diagnosticos locais de leitura para Windows: sistema, rede, DNS, servicos, impressoras, drivers, armazenamento e eventos.'
+    Description          = 'Souzas Desk - Windows Support Toolkit. Diagnosticos de leitura (sistema, rede, DNS, servicos, impressoras, drivers, armazenamento e eventos) e assistente de reparo controlado.'
 
     PowerShellVersion    = '5.1'
     CompatiblePSEditions = @('Desktop')
@@ -30,6 +30,7 @@
         'Modules\HtmlReport.psm1',
         'Modules\Audit.psm1',
         'Modules\DataRetention.psm1',
+        'Modules\Repair.psm1',
         'Modules\MenuAction.psm1'
     )
 
@@ -62,6 +63,24 @@
         'Get-SDSavedDiagnostic',
         'Write-SDAuditEvent',
         'Clear-SDOldData',
+        'Test-SDAdministrator',
+        'Get-SDRepairCatalog',
+        'Get-SDRepairSuggestion',
+        'Get-SDRepairableService',
+        'Get-SDRepairableDevice',
+        'Test-SDDeviceRepairAllowed',
+        'Get-SDStaticIpInterface',
+        'Checkpoint-SDRestorePoint',
+        'Clear-SDTempFile',
+        'Reset-SDPrintQueue',
+        'Clear-SDDnsCache',
+        'Update-SDIpLease',
+        'Reset-SDNetworkStack',
+        'Start-SDStoppedService',
+        'Restart-SDProblemDevice',
+        'Repair-SDWindowsSystem',
+        'Write-SDRepairLog',
+        'Invoke-SDRepair',
         'Invoke-SDAction'
     )
     CmdletsToExport      = @()
