@@ -55,6 +55,14 @@ O relatório HTML (opção 12) segue as mesmas regras e também omite nomes de i
 
 Nomes de dispositivos, modelos de disco e letras de unidade aparecem, porque são necessários para o diagnóstico. Todo texto é escapado antes de entrar no HTML, e o arquivo não carrega scripts nem recursos externos.
 
+### Diagnósticos salvos e relatório da empresa
+
+Cada relatório HTML vem acompanhado de `diagnostico-*.json` com o mesmo conteúdo, usado pelo relatório consolidado da empresa. O nome da empresa e a identificação da máquina são digitados pelo técnico; o nome do computador nunca é usado. Em pendrive, esses arquivos são dados técnicos de clientes: guarde o pendrive com cuidado e apague os relatórios depois da entrega.
+
+### Iniciador `.cmd` e política de execução
+
+O `Iniciar-SouzasDesk.cmd` executa `powershell.exe -ExecutionPolicy Bypass -File Start-SouzasDesk.ps1`. O `Bypass` vale **somente para aquele processo**: a política de execução do Windows não é alterada e, quando definida por Group Policy (computadores gerenciados), continua prevalecendo. A política de execução não é uma barreira de segurança contra código malicioso; ela evita a execução acidental de scripts. Por isso confira o SHA256 e o atestado do pacote antes de usar.
+
 ### Testes de rede automáticos
 
 O diagnóstico em etapas (opção 5 e opção 12) envia ping ao gateway e a `1.1.1.1`, consulta o DNS configurado e abre uma conexão TCP na porta 443 com `www.microsoft.com`. Nenhum dado do computador é enviado nessas conexões.

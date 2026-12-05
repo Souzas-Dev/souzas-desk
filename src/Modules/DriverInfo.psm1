@@ -13,26 +13,27 @@
 #>
 
 # Codigos mais comuns do Gerenciador de Dispositivos (ConfigManagerErrorCode).
+# Textos com acentos (vao para o HTML); o menu os converte com ConvertTo-SDPlainText.
 $script:DeviceErrorText = @{
-    1  = 'Configuracao incorreta'
-    3  = 'Driver corrompido ou sem memoria'
-    10 = 'Dispositivo nao pode iniciar'
+    1  = 'Configuração incorreta'
+    3  = 'Driver corrompido ou sem memória'
+    10 = 'Dispositivo não pode iniciar'
     12 = 'Recursos insuficientes'
-    14 = 'Requer reinicializacao'
+    14 = 'Requer reinicialização'
     18 = 'Driver precisa ser reinstalado'
-    19 = 'Registro de configuracao corrompido'
+    19 = 'Registro de configuração corrompido'
     21 = 'Windows removendo o dispositivo'
     22 = 'Dispositivo desativado'
     24 = 'Dispositivo ausente ou sem driver'
-    28 = 'Driver nao instalado'
-    31 = 'Dispositivo nao funciona corretamente'
-    32 = 'Servico do driver desativado'
-    37 = 'Falha na inicializacao do driver'
+    28 = 'Driver não instalado'
+    31 = 'Dispositivo não funciona corretamente'
+    32 = 'Serviço do driver desativado'
+    37 = 'Falha na inicialização do driver'
     39 = 'Driver ausente ou corrompido'
-    41 = 'Driver carregado, mas hardware nao encontrado'
+    41 = 'Driver carregado, mas hardware não encontrado'
     43 = 'Dispositivo relatou problema'
     48 = 'Driver bloqueado por incompatibilidade'
-    52 = 'Assinatura digital do driver nao verificada'
+    52 = 'Assinatura digital do driver não verificada'
 }
 
 # 45 = dispositivo nao conectado no momento (nao e problema).
@@ -47,7 +48,7 @@ function ConvertTo-SDDeviceProblem {
     )
 
     $Code = [int]$Device.ConfigManagerErrorCode
-    $Text = 'Codigo {0}' -f $Code
+    $Text = 'Código {0}' -f $Code
     if ($script:DeviceErrorText.ContainsKey($Code)) {
         $Text = $script:DeviceErrorText[$Code]
     }

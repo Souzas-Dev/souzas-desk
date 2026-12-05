@@ -79,4 +79,44 @@ function Get-SDLegalNotice {
     )
 }
 
-Export-ModuleMember -Function Get-SDVersion, Get-SDDefaultDataFolder, Get-SDLegalNotice
+function ConvertTo-SDPlainText {
+    <#
+    .SYNOPSIS
+        Remove acentos de um texto para exibir no console do Windows PowerShell 5.1.
+    .DESCRIPTION
+        Os relatorios HTML usam acentos; o console do PS 5.1 pode exibi-los
+        errado conforme a pagina de codigo. Esta funcao mantem uma unica fonte
+        de texto (com acentos) e gera a versao para o console.
+    .PARAMETER Text
+        Texto de entrada.
+    .OUTPUTS
+        System.String
+    .EXAMPLE
+        ConvertTo-SDPlainText 'Atenção: serviço parado'
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true)]
+        [AllowEmptyString()]
+        [AllowNull()]
+        [string]$Text
+    )
+
+    process {
+        if ([string]::IsNullOrEmpty($Text)) {
+            return ''
+        }
+        $Decomposed = $Text.Normalize([System.Text.NormalizationForm]::FormD)
+        $Builder = New-Object System.Text.StringBuilder
+        foreach ($Char in $Decomposed.ToCharArray()) {
+            if ([System.Globalization.CharUnicodeInfo]::GetUnicodeCategory($Char) -ne
+                [System.Globalization.UnicodeCategory]::NonSpacingMark) {
+                [void]$Builder.Append($Char)
+            }
+        }
+        return $Builder.ToString().Normalize([System.Text.NormalizationForm]::FormC)
+    }
+}
+
+Export-ModuleMember -Function Get-SDVersion, Get-SDDefaultDataFolder, Get-SDLegalNotice, ConvertTo-SDPlainText

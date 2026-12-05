@@ -14,11 +14,12 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 | v0.1.3 | Processo de release e documentação | Implementada |
 | v0.1.4 | Procedência do pacote | Implementada |
 | v1.0.0 | Diagnósticos ampliados e relatório HTML | Implementada |
-| v1.1 | Assistentes de reparo controlados | Planejada |
-| v1.2 | Interface gráfica para Windows | Planejada |
-| v1.3 | Integrações opcionais Microsoft | Planejada |
+| v1.1 | Atendimento: relatório da empresa, recomendações e iniciador | Em desenvolvimento |
+| v1.2 | Assistentes de reparo controlados | Planejada |
+| v1.3 | Interface gráfica para Windows | Planejada |
+| v1.4 | Integrações opcionais Microsoft | Planejada |
 
-> A v0.2 planejada foi entregue como v1.0.0, primeira versão estável. As versões seguintes foram renumeradas: v0.3 → v1.1, v0.4 → v1.2 e v0.5 → v1.3.
+> A v0.2 planejada foi entregue como v1.0.0, primeira versão estável. Com a inclusão da v1.1 (atendimento), as versões seguintes passaram a ser: reparos v1.2, interface gráfica v1.3 e integrações v1.4.
 
 > Validação funcional das opções 1 a 4, da gravação em `%LOCALAPPDATA%` e do `-DataFolder` registrada na v0.1.3, em Windows 10 Pro, build 19045. Ainda são recomendados testes em outros ambientes.
 
@@ -92,7 +93,17 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 
 As rotinas operam somente em modo de leitura.
 
-## v1.1 — Manutenção controlada
+## v1.1 — Atendimento
+
+- [x] Relatório HTML com acentos, rótulos e estados em português.
+- [x] Recomendação ("o que fazer") em cada ponto de atenção.
+- [x] Eventos, serviços e drivers em "Detalhes técnicos".
+- [x] Identificação da máquina e da empresa no relatório, sem usar o nome do computador.
+- [x] Relatório consolidado da empresa com várias máquinas.
+- [x] `Iniciar-SouzasDesk.cmd`: dois cliques, sem alterar a política de execução, dados ao lado da ferramenta.
+- [ ] Validar o fluxo completo em um atendimento real.
+
+## v1.2 — Manutenção controlada
 
 - [ ] Avaliar integração de SFC.
 - [ ] Avaliar integração de DISM.
@@ -102,7 +113,7 @@ As rotinas operam somente em modo de leitura.
 - [ ] Registrar resultados e falhas.
 - [ ] Documentar riscos e procedimentos de recuperação.
 
-## v1.2 — Interface gráfica
+## v1.3 — Interface gráfica
 
 - [ ] Avaliar WPF e alternativas.
 - [ ] Definir identidade visual do aplicativo.
@@ -111,7 +122,7 @@ As rotinas operam somente em modo de leitura.
 - [ ] Exibir resultados visualmente.
 - [ ] Facilitar exportação de relatórios.
 
-## v1.3 — Integrações
+## v1.4 — Integrações
 
 - [ ] Estudar integração com Microsoft 365.
 - [ ] Avaliar Microsoft Entra ID.

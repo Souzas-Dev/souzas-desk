@@ -16,6 +16,7 @@ A arquitetura separa a interface, as consultas de sistema e rede, a geração de
 souzas-desk/
 |
 |-- Start-SouzasDesk.ps1
+|-- Iniciar-SouzasDesk.cmd
 |
 |-- src/
 |   |-- SouzasDesk.psd1
@@ -30,6 +31,7 @@ souzas-desk/
 |       |-- EventInfo.psm1
 |       |-- DiagnosticSummary.psm1
 |       |-- Reporting.psm1
+|       |-- HtmlReport.psm1
 |       |-- Audit.psm1
 |       |-- DataRetention.psm1
 |       `-- MenuAction.psm1
@@ -103,7 +105,8 @@ O menu principal importa o manifesto, que carrega todos os módulos, e coordena 
 
 | Componente | Responsabilidade |
 |---|---|
-| `Start-SouzasDesk.ps1` | Exibir menu, receber `-DataFolder` e coordenar ações |
+| `Start-SouzasDesk.ps1` | Exibir menu, receber `-DataFolder` e coordenar ações; remover acentos do que vai ao console |
+| `Iniciar-SouzasDesk.cmd` | Abrir o menu com dois cliques (`-ExecutionPolicy Bypass` só no processo, `PSModulePath` limpo), com dados na pasta `dados` ao lado |
 | `SouzasDesk.psd1` | Manifesto: versão (`ModuleVersion`), módulos e funções exportadas |
 | `AppInfo.psm1` | Informar versão e pasta de dados padrão |
 | `SystemInfo.psm1` | Consultar sistema, CPU e memória |
@@ -114,7 +117,8 @@ O menu principal importa o manifesto, que carrega todos os módulos, e coordena 
 | `DriverInfo.psm1` | Dispositivos com erro e inventário de drivers |
 | `EventInfo.psm1` | Eventos críticos e de erro recentes e resumo sem mensagens |
 | `DiagnosticSummary.psm1` | Executar todos os diagnósticos isoladamente e gerar alertas |
-| `Reporting.psm1` | Produzir relatórios JSON e HTML |
+| `Reporting.psm1` | Produzir o relatório JSON resumido (opção 4) |
+| `HtmlReport.psm1` | Relatório HTML por máquina, diagnóstico JSON e relatório consolidado da empresa |
 | `Audit.psm1` | Registrar eventos locais, com rotação do CSV |
 | `DataRetention.psm1` | Remover relatórios e logs arquivados antigos do próprio Souzas Desk |
 | `MenuAction.psm1` | Executar uma ação e registrar o status, separando erros de diagnóstico e de auditoria |
@@ -175,11 +179,19 @@ Executa todas as seções de forma isolada: a falha de uma fica em `Erros` e nã
 
 ### Export-SDHtmlReport
 
-Gera `reports\relatorio-*.html` autocontido (CSS embutido, sem scripts, com `Content-Security-Policy`). Todo texto passa por `HtmlEncode`, o que impede que um nome de dispositivo injete HTML. Inclui os avisos legais com `By Souzas Dev`.
+Gera `reports\relatorio-*.html` autocontido (CSS embutido, sem scripts, com `Content-Security-Policy`) e `reports\diagnostico-*.json` com o mesmo resumo. Todo texto é escapado (`& < > " '`), o que impede que um nome de dispositivo ou um rótulo injete HTML. Os nomes de propriedade continuam técnicos; rótulos e estados em português são aplicados só na apresentação. Inclui os avisos legais com `By Souzas Dev`.
+
+### Get-SDSavedDiagnostic e Export-SDCompanyReport
+
+`Get-SDSavedDiagnostic` lê os `diagnostico-*.json` e ignora, com aviso, arquivos inválidos. `Export-SDCompanyReport` filtra pela empresa (sem diferenciar maiúsculas), mantém o diagnóstico mais recente de cada rótulo e gera `reports\empresa-<nome>-*.html` com visão geral, pontos de atenção por máquina e recomendações agrupadas.
+
+### ConvertTo-SDPlainText
+
+Remove acentos (normalização Unicode) para o console do PS 5.1. Os textos têm uma única fonte, com acentos.
 
 ### Clear-SDOldData
 
-Remove apenas arquivos com o padrão de nome do Souzas Desk (`relatorio-*.json|html` e `acoes-*.csv` arquivados) mais antigos que `-RetentionDays`. Suporta `-WhatIf`. Nunca remove o `acoes.csv` atual nem arquivos de outros programas.
+Remove apenas arquivos com o padrão de nome do Souzas Desk (`relatorio-*.json|html`, `diagnostico-*.json`, `empresa-*.html` e `acoes-*.csv` arquivados) mais antigos que `-RetentionDays`. Suporta `-WhatIf`. Nunca remove o `acoes.csv` atual nem arquivos de outros programas.
 
 ### Write-SDAuditEvent
 
@@ -207,7 +219,9 @@ Arquivos gerados localmente, por padrão em `%LOCALAPPDATA%\SouzasDesk` (ou na p
 %LOCALAPPDATA%\SouzasDesk\
 |-- reports\
 |   |-- relatorio-*.json
-|   `-- relatorio-*.html
+|   |-- relatorio-*.html
+|   |-- diagnostico-*.json
+|   `-- empresa-*.html
 `-- logs\
     |-- acoes.csv
     `-- acoes-*.csv   (arquivados pela rotacao)

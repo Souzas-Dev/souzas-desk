@@ -21,7 +21,7 @@ function Invoke-SDAction {
         [Parameter(Mandatory)]
         # Mantenha igual ao ValidateSet de Write-SDAuditEvent (Audit.psm1).
         [ValidateSet('SISTEMA', 'REDE', 'PING', 'RELATORIO', 'CONECTIVIDADE', 'DNS', 'SERVICOS',
-            'IMPRESSORAS', 'DRIVERS', 'ARMAZENAMENTO', 'EVENTOS', 'RELATORIO_HTML', 'TESTE')]
+            'IMPRESSORAS', 'DRIVERS', 'ARMAZENAMENTO', 'EVENTOS', 'RELATORIO_HTML', 'RELATORIO_EMPRESA', 'TESTE')]
         [string]$ActionCode,
 
         [Parameter(Mandatory)]

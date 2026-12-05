@@ -10,7 +10,26 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Relatório consolidado da empresa (`Export-SDCompanyReport`, opção 13): reúne os diagnósticos de várias máquinas em um único HTML, com visão geral, pontos de atenção por máquina e recomendações agrupadas; vale o diagnóstico mais recente de cada máquina (#48).
+- Recomendação em cada ponto de atenção (`Get-SDDiagnosticAlert` passa a retornar `Area`, `Mensagem` e `Recomendacao`) (#48).
+- Empresa e identificação da máquina na opção 12 (`-Company` e `-Label` em `Get-SDDiagnosticSummary`), sem usar o nome do computador; a última empresa é lembrada na pasta de dados (#48).
+- Diagnóstico salvo em `diagnostico-*.json` junto de cada relatório HTML, base do consolidado (`Get-SDSavedDiagnostic`) (#48).
+- `Iniciar-SouzasDesk.cmd`: abre com dois cliques usando `-ExecutionPolicy Bypass` só no processo, limpa o `PSModulePath` herdado do PowerShell 7 e grava os dados na pasta `dados` ao lado da ferramenta (#48).
+- `ConvertTo-SDPlainText`: remove acentos para o console; os textos têm uma única fonte, com acentos (#48).
+- Teste `Atendimento.Tests.ps1` na CI (#48).
+
 ### Modificado
+
+- Relatório HTML com acentos, rótulos e estados em português (ex.: "Em execução", "Saudável"), números com vírgula decimal e eventos, serviços e drivers na seção "Detalhes técnicos" (#48).
+- Relatórios HTML movidos para o módulo `HtmlReport.psm1`; `Reporting.psm1` fica só com o JSON (#48).
+- Retenção passa a incluir `diagnostico-*.json` e `empresa-*.html` (#48).
+- ROADMAP: v1.1 (atendimento) incluída; reparos passam para v1.2, interface gráfica v1.3 e integrações v1.4 (#48).
+
+### Corrigido
+
+- O escape do HTML usava `WebUtility.HtmlEncode`, que no .NET Framework converte letras acentuadas em entidades numéricas; agora só `& < > " '` são escapados (#48).
 
 - DEVLOG e README registram a verificação do pacote v1.0.0 publicado: SHA256, atestado de procedência, conteúdo do zip e execução das opções 1 e 12 (#46).
 

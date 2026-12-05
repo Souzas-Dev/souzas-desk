@@ -27,6 +27,7 @@
         'Modules\EventInfo.psm1',
         'Modules\DiagnosticSummary.psm1',
         'Modules\Reporting.psm1',
+        'Modules\HtmlReport.psm1',
         'Modules\Audit.psm1',
         'Modules\DataRetention.psm1',
         'Modules\MenuAction.psm1'
@@ -36,6 +37,7 @@
         'Get-SDVersion',
         'Get-SDDefaultDataFolder',
         'Get-SDLegalNotice',
+        'ConvertTo-SDPlainText',
         'Get-SDSystemInfo',
         'Get-SDNetworkInfo',
         'Test-SDConnectivity',
@@ -56,6 +58,8 @@
         'Get-SDDiagnosticAlert',
         'Export-SDReport',
         'Export-SDHtmlReport',
+        'Export-SDCompanyReport',
+        'Get-SDSavedDiagnostic',
         'Write-SDAuditEvent',
         'Clear-SDOldData',
         'Invoke-SDAction'
