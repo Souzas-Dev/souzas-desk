@@ -8,6 +8,14 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
+## [Não lançado]
+
+### Modificado
+
+- DEVLOG e README registram a verificação do pacote v1.0.0 publicado: SHA256, atestado de procedência, conteúdo do zip e execução das opções 1 e 12 (#46).
+
+---
+
 ## [1.0.0] - 2026-12-05
 
 ### Adicionado
