@@ -400,6 +400,22 @@ Windows 10 Pro, build 19045, Windows PowerShell 5.1:
 
 ---
 
+## 2026-12-05 — Release v1.1.0
+
+### Objetivo
+
+Publicar os recursos de atendimento (PR #49) como v1.1.0 (Issue #50).
+
+### Testes realizados
+
+- `build\New-SDRelease.ps1 -Version 1.1.0 -WhatIf` e depois sem `-WhatIf`: manifesto, README, CHANGELOG e ROADMAP atualizados.
+- Ajustes manuais: aviso de versão atual, remoção da linha "Em desenvolvimento" da v1.1 nas tabelas e seções de validação e limitações do CHANGELOG.
+- Todos os 12 testes de `tests\` executados no PS 5.1: exit 0 em todos.
+
+**Resultado:** PASSOU (local). Validação em atendimento real pendente.
+
+---
+
 ## Modelo para novas sessões
 
 Copie esta estrutura sempre que registrar uma sessão real de desenvolvimento:
