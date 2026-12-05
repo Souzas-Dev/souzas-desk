@@ -13,10 +13,12 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 | v0.1.2 | Versão centralizada, dados em LOCALAPPDATA e releases empacotadas | Implementada |
 | v0.1.3 | Processo de release e documentação | Implementada |
 | v0.1.4 | Procedência do pacote | Implementada |
-| v0.2 | Diagnósticos ampliados | Planejada |
-| v0.3 | Assistentes de reparo controlados | Planejada |
-| v0.4 | Interface gráfica para Windows | Planejada |
-| v0.5 | Integrações opcionais Microsoft | Planejada |
+| v1.0.0 | Diagnósticos ampliados e relatório HTML | Implementada |
+| v1.1 | Assistentes de reparo controlados | Planejada |
+| v1.2 | Interface gráfica para Windows | Planejada |
+| v1.3 | Integrações opcionais Microsoft | Planejada |
+
+> A v0.2 planejada foi entregue como v1.0.0, primeira versão estável. As versões seguintes foram renumeradas: v0.3 → v1.1, v0.4 → v1.2 e v0.5 → v1.3.
 
 > Validação funcional das opções 1 a 4, da gravação em `%LOCALAPPDATA%` e do `-DataFolder` registrada na v0.1.3, em Windows 10 Pro, build 19045. Ainda são recomendados testes em outros ambientes.
 
@@ -76,7 +78,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 - [x] Testar em todo PR os controles de segurança dos workflows.
 - [x] Documentar a verificação para quem baixa o pacote.
 
-## v0.2 — Diagnósticos ampliados
+## v1.0.0 — Diagnósticos ampliados (antiga v0.2)
 
 - [x] Diagnóstico de conectividade em etapas.
 - [x] Testes de resolução DNS.
@@ -88,9 +90,9 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 - [x] Relatório HTML para o cliente, com alertas.
 - [x] Rotação e retenção dos relatórios e logs.
 
-As rotinas operam somente em modo de leitura. Este conjunto é o escopo previsto para a v1.0.
+As rotinas operam somente em modo de leitura.
 
-## v0.3 — Manutenção controlada
+## v1.1 — Manutenção controlada
 
 - [ ] Avaliar integração de SFC.
 - [ ] Avaliar integração de DISM.
@@ -100,7 +102,7 @@ As rotinas operam somente em modo de leitura. Este conjunto é o escopo previsto
 - [ ] Registrar resultados e falhas.
 - [ ] Documentar riscos e procedimentos de recuperação.
 
-## v0.4 — Interface gráfica
+## v1.2 — Interface gráfica
 
 - [ ] Avaliar WPF e alternativas.
 - [ ] Definir identidade visual do aplicativo.
@@ -109,7 +111,7 @@ As rotinas operam somente em modo de leitura. Este conjunto é o escopo previsto
 - [ ] Exibir resultados visualmente.
 - [ ] Facilitar exportação de relatórios.
 
-## v0.5 — Integrações
+## v1.3 — Integrações
 
 - [ ] Estudar integração com Microsoft 365.
 - [ ] Avaliar Microsoft Entra ID.

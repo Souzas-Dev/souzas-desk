@@ -6,10 +6,10 @@
 
 **Diagnóstico, automação e suporte técnico para ambientes Windows com PowerShell.**
 
-![Version](https://img.shields.io/badge/Version-0.1.4-blue)
+![Version](https://img.shields.io/badge/Version-1.0.0-blue)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows)
-![Status](https://img.shields.io/badge/Status-MVP-orange)
+![Status](https://img.shields.io/badge/Status-Est%C3%A1vel-brightgreen)
 ![License](https://img.shields.io/badge/License-GPLv3-green)
 [![CI](https://github.com/Souzas-Dev/souzas-desk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Souzas-Dev/souzas-desk/actions/workflows/ci.yml)
 
@@ -41,7 +41,7 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 - Manter registros locais das operações.
 - Evoluir para uma plataforma modular de suporte.
 
-> **Versão atual:** a v0.1.4 é um MVP de diagnóstico. Não executa reparos nem altera configurações do Windows.
+> **Versão atual:** a v1.0.0 é a primeira versão estável, focada em diagnóstico. Não executa reparos nem altera configurações do Windows.
 
 ---
 
@@ -54,14 +54,14 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 | Conectividade | Testes ICMP (ping) | ✅ v0.1 |
 | Relatórios | Exportação local em JSON | ✅ v0.1 |
 | Auditoria | Registro de operações em CSV, com rotação e retenção | ✅ v0.1 |
-| Conectividade em etapas | Adaptador, gateway, DNS, internet e HTTPS, com conclusão | ✅ Não lançado |
-| DNS | Resolução de nomes e tempo de resposta | ✅ Não lançado |
-| Serviços | Serviços-chave e automáticos parados | ✅ Não lançado |
-| Impressoras | Estado, offline e fila parada | ✅ Não lançado |
-| Drivers | Dispositivos com problema e inventário de drivers | ✅ Não lançado |
-| Armazenamento | Espaço livre por volume e saúde dos discos | ✅ Não lançado |
-| Eventos | Erros e eventos críticos recentes | ✅ Não lançado |
-| Relatório HTML | Diagnóstico completo com alertas, pronto para o cliente | ✅ Não lançado |
+| Conectividade em etapas | Adaptador, gateway, DNS, internet e HTTPS, com conclusão | ✅ v1.0 |
+| DNS | Resolução de nomes e tempo de resposta | ✅ v1.0 |
+| Serviços | Serviços-chave e automáticos parados | ✅ v1.0 |
+| Impressoras | Estado, offline e fila parada | ✅ v1.0 |
+| Drivers | Dispositivos com problema e inventário de drivers | ✅ v1.0 |
+| Armazenamento | Espaço livre por volume e saúde dos discos | ✅ v1.0 |
+| Eventos | Erros e eventos críticos recentes | ✅ v1.0 |
+| Relatório HTML | Diagnóstico completo com alertas, pronto para o cliente | ✅ v1.0 |
 | Manutenção | Assistentes de reparo controlados | 🔜 Planejado |
 | Interface gráfica | Aplicativo desktop para Windows | 🔜 Planejado |
 
@@ -93,21 +93,21 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 2. Confira a integridade do pacote. Os dois valores exibidos devem ser idênticos:
 
 ```powershell
-(Get-FileHash .\SouzasDesk-v0.1.4.zip -Algorithm SHA256).Hash.ToLower()
-Get-Content .\SouzasDesk-v0.1.4.zip.sha256
+(Get-FileHash .\SouzasDesk-v1.0.0.zip -Algorithm SHA256).Hash.ToLower()
+Get-Content .\SouzasDesk-v1.0.0.zip.sha256
 ```
 
    A partir da v0.1.4, confirme também que o zip foi gerado pelo workflow oficial deste repositório (atestado de procedência). Requer o [GitHub CLI](https://cli.github.com/) autenticado; a saída deve terminar com `Verification succeeded!`:
 
 ```powershell
-gh attestation verify .\SouzasDesk-v0.1.4.zip --repo Souzas-Dev/souzas-desk
+gh attestation verify .\SouzasDesk-v1.0.0.zip --repo Souzas-Dev/souzas-desk
 ```
 
 3. Desbloqueie o zip e extraia:
 
 ```powershell
-Unblock-File .\SouzasDesk-v0.1.4.zip
-Expand-Archive .\SouzasDesk-v0.1.4.zip -DestinationPath .\SouzasDesk
+Unblock-File .\SouzasDesk-v1.0.0.zip
+Expand-Archive .\SouzasDesk-v1.0.0.zip -DestinationPath .\SouzasDesk
 cd .\SouzasDesk
 ```
 
@@ -155,7 +155,7 @@ Se a política de execução impedir o script, consulte o [guia de iniciantes](d
 
 ```text
 ================================================
-            SOUZAS DESK | v0.1.4
+            SOUZAS DESK | v1.0.0
           Windows Support Toolkit
                 By Souzas Dev
 ================================================
@@ -282,6 +282,11 @@ release do CHANGELOG, a preparação de uma nova versão, os
 controles de segurança dos workflows e a sincronização da versão
 entre manifesto, README, CHANGELOG e ROADMAP. Nenhum teste grava arquivos dentro do repositório.
 
+**v1.0.0:** os 11 testes foram executados no Windows PowerShell 5.1
+(Windows 10 Pro, build 19045) e na CI, e o menu foi executado com
+entradas simuladas (opções 7, 8, 10, 12, opção inválida e 0). A
+validação manual do pacote zip publicado ainda deve ser registrada.
+
 **Validação manual:** o pacote da v0.1.3 foi validado em
 Windows 10 Pro, build 19045, em 2026-12-02: SHA256 conferido,
 opções 1 a 4 executadas, JSON e registros CSV conferidos em
@@ -325,10 +330,10 @@ Consulte a [política de segurança](docs/SEGURANCA.md).
 | v0.1.2 | Versão centralizada, dados em LOCALAPPDATA e releases empacotadas | Implementada |
 | v0.1.3 | Processo de release e documentação | Implementada |
 | v0.1.4 | Procedência do pacote | Implementada |
-| v0.2 | Diagnósticos ampliados de rede, drivers e impressoras | Implementada (lançamento previsto como v1.0) |
-| v0.3 | Assistentes de reparo com confirmação e segurança | Planejada |
-| v0.4 | Interface gráfica para Windows | Planejada |
-| v0.5 | Integrações opcionais com serviços Microsoft | Planejada |
+| v1.0.0 | Diagnósticos ampliados e relatório HTML | Implementada |
+| v1.1 | Assistentes de reparo com confirmação e segurança | Planejada |
+| v1.2 | Interface gráfica para Windows | Planejada |
+| v1.3 | Integrações opcionais com serviços Microsoft | Planejada |
 
 Acompanhe as próximas entregas no [roadmap técnico](docs/ROADMAP.md).
 

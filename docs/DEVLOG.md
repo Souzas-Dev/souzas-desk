@@ -313,6 +313,29 @@ Windows 10 Pro, build 19045, Windows PowerShell 5.1, PSScriptAnalyzer 1.25.0:
 
 ---
 
+## 2026-12-05 — Release v1.0.0
+
+### Objetivo
+
+Publicar os diagnósticos ampliados (PR #43) como v1.0.0, primeira versão estável (Issue #44).
+
+### Decisões
+
+| Decisão | Justificativa |
+|---|---|
+| v1.0.0 em vez de v0.2 | O conjunto de diagnósticos e o relatório HTML formam um produto completo para uso em atendimento |
+| Renumerar o ROADMAP (v0.3 → v1.1, v0.4 → v1.2, v0.5 → v1.3) | Evita versões planejadas menores que a já publicada |
+| Manter a GPLv3 | Decisão do autor: a venda é do pacote pronto, do suporte e do serviço |
+
+### Testes realizados
+
+- `build\New-SDRelease.ps1 -Version 1.0.0 -WhatIf` e depois sem `-WhatIf`: manifesto, README, CHANGELOG e ROADMAP atualizados.
+- Todos os testes de `tests\` executados no PS 5.1: exit 0 em todos.
+
+**Resultado:** PASSOU (local). Validação manual do zip publicado pendente.
+
+---
+
 ## Modelo para novas sessões
 
 Copie esta estrutura sempre que registrar uma sessão real de desenvolvimento:

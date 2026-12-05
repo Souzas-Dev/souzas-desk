@@ -8,7 +8,7 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
-## [Não lançado]
+## [1.0.0] - 2026-12-05
 
 ### Adicionado
 
@@ -29,6 +29,20 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 ### Modificado
 
 - Códigos de auditoria ampliados para as novas opções do menu.
+- ROADMAP: a v0.2 planejada foi entregue como v1.0.0; as versões futuras passam a ser v1.1 (reparos), v1.2 (interface gráfica) e v1.3 (integrações) (#44).
+
+### Validação
+
+- Todos os testes de `tests\` executados no Windows PowerShell 5.1 (Windows 10 Pro, build 19045) e na CI.
+- Menu executado com entradas simuladas (opções 7, 8, 10, 12, opção inválida e 0), com auditoria dos novos códigos.
+- Relatório HTML real conferido sem o nome do computador e sem IPs locais.
+
+### Limitações
+
+- Validação em uma única configuração de Windows; Windows 11 e impressoras de rede ainda não testados.
+- Serviços automáticos parados incluem serviços de início por gatilho: o número é indício, não defeito confirmado.
+- Scripts continuam sem assinatura digital (Authenticode).
+- A validação manual do pacote zip publicado ainda deve ser registrada.
 
 ---
 
