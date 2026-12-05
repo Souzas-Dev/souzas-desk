@@ -46,6 +46,7 @@ New-Item -Path $Staging -ItemType Directory -Force | Out-Null
 
 $Items = @(
     'Start-SouzasDesk.ps1',
+    'Iniciar-SouzasDesk.cmd',
     'src',
     'docs',
     'README.md',

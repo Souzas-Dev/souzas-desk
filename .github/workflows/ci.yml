@@ -70,6 +70,12 @@ jobs:
           & .\tests\Diagnostics.Tests.ps1
           if (-not $?) { exit 1 }
 
+      - name: Testar relatorio consolidado e iniciador
+        shell: powershell
+        run: |
+          & .\tests\Atendimento.Tests.ps1
+          if (-not $?) { exit 1 }
+
       - name: Testar versao e documentacao sincronizadas
         shell: powershell
         run: |
@@ -111,7 +117,7 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $Zip = [System.IO.Compression.ZipFile]::OpenRead($Pkg.ZipPath)
           try { $Nomes = @($Zip.Entries | ForEach-Object { $_.FullName }) } finally { $Zip.Dispose() }
-          foreach ($Obrigatorio in @('LICENSE', 'NOTICE')) {
+          foreach ($Obrigatorio in @('LICENSE', 'NOTICE', 'Iniciar-SouzasDesk.cmd')) {
             if ($Nomes -notcontains $Obrigatorio) { throw "Pacote sem $Obrigatorio." }
           }
 

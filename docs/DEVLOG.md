@@ -370,6 +370,36 @@ Windows 10 Pro, build 19045, Windows PowerShell 5.1. Pacote baixado da página d
 
 ---
 
+## 2026-12-05 — Recursos de atendimento (base da v1.1)
+
+### Objetivo
+
+Preparar o Souzas Desk para o atendimento presencial ou remoto de pequenas empresas (Issue #48), a partir da leitura do relatório real da v1.0.0.
+
+### Decisões técnicas
+
+| Decisão | Justificativa |
+|---|---|
+| Textos com acentos em uma única fonte e `ConvertTo-SDPlainText` no console | O HTML é para o cliente e precisa de português correto; o console do PS 5.1 segue sem acentos |
+| Propriedades técnicas estáveis e tradução só no HTML | O JSON continua estável para integrações; a apresentação muda sem quebrar dados |
+| Escape próprio no lugar de `WebUtility.HtmlEncode` | No .NET Framework ele transforma `ó` em `&#243;`; o teste de texto em português revelou isso |
+| `diagnostico-*.json` ao lado de cada HTML | O consolidado lê dados estruturados, sem interpretar HTML |
+| Rótulo escolhido pelo técnico em vez do hostname | Identifica a máquina no consolidado sem expor o nome do computador |
+| `.cmd` com `-ExecutionPolicy Bypass` no processo | A política padrão em computadores comuns bloqueia `.ps1`; o Bypass não altera a máquina e Group Policy continua prevalecendo |
+| `set "PSModulePath="` no `.cmd` | Aberto a partir do PowerShell 7, o 5.1 herdava caminhos de módulo do 7 e falhava (`Import-PowerShellDataFile` não encontrado), reproduzido no teste |
+| Dados na pasta `dados` ao lado do `.cmd` | Em pendrive, nada fica no computador atendido |
+
+### Testes realizados
+
+Windows 10 Pro, build 19045, Windows PowerShell 5.1:
+
+- Todos os 12 testes de `tests\` executados: exit 0 em todos.
+- Pacote gerado com `New-SDPackage.ps1`, extraído em pasta temporária e executado pelo `.cmd` com entradas simuladas: opção 12 em duas máquinas da mesma empresa (a segunda reutilizou a empresa lembrada) e opção 13 gerando o consolidado; todos os arquivos ficaram em `dados`.
+
+**Resultado:** PASSOU (local). Validação em atendimento real pendente.
+
+---
+
 ## Modelo para novas sessões
 
 Copie esta estrutura sempre que registrar uma sessão real de desenvolvimento:

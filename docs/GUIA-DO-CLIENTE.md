@@ -28,11 +28,23 @@ Em computadores gerenciados por empresa, peça autorização ao responsável ant
 
 ## 3. Uso rápido
 
+Dê dois cliques em **`Iniciar-SouzasDesk.cmd`**. Escolha a opção **12**, informe a empresa e uma identificação para a máquina (ex.: "Recepção") e aguarde cerca de um minuto. O relatório HTML fica pronto e a ferramenta pergunta se deve abri-lo.
+
+Para colocar o nome do técnico ou da sua empresa no relatório, abra pelo terminal:
+
 ```powershell
 .\Start-SouzasDesk.ps1 -Technician 'Nome da sua empresa'
 ```
 
-Escolha a opção **12** para executar o diagnóstico completo e gerar o relatório HTML. O caminho do arquivo aparece na tela, e a ferramenta pergunta se deve abri-lo.
+## 3.1 Atendimento a uma empresa (várias máquinas)
+
+1. Copie a pasta do Souzas Desk para um pendrive.
+2. Em cada computador, rode `Iniciar-SouzasDesk.cmd` direto do pendrive e escolha a opção **12**. A empresa digitada na primeira máquina é sugerida nas seguintes; basta informar a identificação de cada máquina.
+3. Os relatórios ficam na pasta `dados` do pendrive. Nada é gravado no computador do cliente.
+4. Na última máquina (ou no seu computador, com o mesmo pendrive), escolha a opção **13** para gerar o **relatório consolidado da empresa**: visão geral de todas as máquinas, pontos de atenção e o que fazer em cada uma.
+5. Se repetir o diagnóstico de uma máquina com a mesma identificação, o consolidado usa o mais recente.
+
+O pendrive passa a guardar dados técnicos de clientes: mantenha-o em local seguro e apague os relatórios depois de entregar.
 
 ## 4. Opções do menu
 
@@ -50,11 +62,13 @@ Escolha a opção **12** para executar o diagnóstico completo e gerar o relató
 | 10 | Espaço livre e saúde dos discos | Lentidão, falta de espaço, disco com defeito |
 | 11 | Erros e eventos críticos recentes | Travamentos, reinícios inesperados |
 | 12 | Tudo acima + relatório HTML | Atendimento completo e registro para o cliente |
+| 13 | Relatório consolidado da empresa | Fechar o atendimento de várias máquinas |
 
 ## 5. Como ler o relatório HTML
 
-- **Resumo:** lista os pontos de atenção. Sem alertas, o quadro fica verde.
-- **Situação:** `OK` (verde), alertas (vermelho) e `IGNORADO`/`DESATIVADO` (cinza, apenas informativo).
+- **Resumo:** lista os pontos de atenção e a **recomendação** de cada um. Sem alertas, o quadro fica verde.
+- **Situação:** OK (verde), alertas (vermelho) e Ignorado/Desativado (cinza, apenas informativo).
+- **Detalhes técnicos:** serviços, drivers e eventos ficam no fim do relatório, para o técnico.
 - **Serviços automáticos parados:** alguns serviços do Windows iniciam sob demanda e param sozinhos. O número é um indício, não um defeito confirmado.
 - **Gateway sem resposta:** alguns roteadores bloqueiam ping. Se o HTTPS estiver `OK`, a conexão funciona.
 - **Eventos:** aparecem agrupados por origem e Id, sem as mensagens. Para ver as mensagens, use a opção 11 no próprio computador.
@@ -63,10 +77,13 @@ O relatório pode ser impresso ou salvo em PDF pelo navegador (Ctrl+P).
 
 ## 6. Onde ficam os arquivos
 
+Com o `Iniciar-SouzasDesk.cmd`, na pasta `dados` ao lado da ferramenta. Pelo terminal, sem `-DataFolder`, em `%LOCALAPPDATA%\SouzasDesk`:
+
 ```text
-%LOCALAPPDATA%\SouzasDesk\
-|-- reports\   relatorios JSON e HTML
-`-- logs\      acoes.csv (somente codigo da acao, status e horario)
+dados\  (ou %LOCALAPPDATA%\SouzasDesk\)
+|-- reports\   relatorios HTML, diagnosticos JSON e relatorios da empresa
+|-- logs\      acoes.csv (somente codigo da acao, status e horario)
+`-- ultima-empresa.txt
 ```
 
 - Relatórios e logs arquivados com mais de 90 dias são removidos ao iniciar. Para mudar: `-RetentionDays 30`; para desativar: `-RetentionDays 0`.

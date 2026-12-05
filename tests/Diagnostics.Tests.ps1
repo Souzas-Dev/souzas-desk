@@ -78,12 +78,12 @@ try {
     $Device = Invoke-SDInModule 'DriverInfo' {
         ConvertTo-SDDeviceProblem -Device ([pscustomobject]@{ Name = ''; PNPClass = 'Net'; ConfigManagerErrorCode = 28 })
     }
-    Assert-SD ($Device.Problema -eq 'Driver nao instalado') 'Codigo 28 mal traduzido.'
+    Assert-SD ($Device.Problema -eq 'Driver não instalado') 'Codigo 28 mal traduzido.'
     Assert-SD ($Device.Dispositivo -eq '(sem nome)') 'Dispositivo sem nome deveria ter texto padrao.'
     $Unknown = Invoke-SDInModule 'DriverInfo' {
         ConvertTo-SDDeviceProblem -Device ([pscustomobject]@{ Name = 'D'; PNPClass = ''; ConfigManagerErrorCode = 99 })
     }
-    Assert-SD ($Unknown.Problema -eq 'Codigo 99') 'Codigo desconhecido deveria aparecer como numero.'
+    Assert-SD ($Unknown.Problema -eq 'Código 99') 'Codigo desconhecido deveria aparecer como numero.'
 
     Write-Host '[4/9] Eventos: resumo e limite de mensagem...'
     $Long = 'A' * 300 + "`r`nsegunda linha"
@@ -116,8 +116,8 @@ try {
         @{ Steps = (ConvertTo-StepList @('OK', 'OK', 'OK', 'OK', 'OK')); Expected = 'Conectividade OK' },
         @{ Steps = (ConvertTo-StepList @('FALHA', 'IGNORADO', 'FALHA', 'FALHA', 'IGNORADO')); Expected = 'Sem adaptador' },
         @{ Steps = (ConvertTo-StepList @('OK', 'FALHA', 'FALHA', 'FALHA', 'IGNORADO')); Expected = 'O roteador' },
-        @{ Steps = (ConvertTo-StepList @('OK', 'OK', 'FALHA', 'OK', 'IGNORADO')); Expected = 'Ha internet, mas o DNS' },
-        @{ Steps = (ConvertTo-StepList @('OK', 'OK', 'OK', 'OK', 'FALHA')); Expected = 'Ha internet (ICMP), mas o HTTPS' },
+        @{ Steps = (ConvertTo-StepList @('OK', 'OK', 'FALHA', 'OK', 'IGNORADO')); Expected = 'Há internet, mas o DNS' },
+        @{ Steps = (ConvertTo-StepList @('OK', 'OK', 'OK', 'OK', 'FALHA')); Expected = 'Há internet (ICMP), mas o HTTPS' },
         @{ Steps = (ConvertTo-StepList @('OK', 'FALHA', 'OK', 'FALHA', 'OK')); Expected = 'Conectividade OK' },
         @{ Steps = (ConvertTo-StepList @('OK', 'OK', 'OK', 'FALHA', 'FALHA')); Expected = 'Rede local OK' }
     )
@@ -151,9 +151,14 @@ try {
         Alertas                 = @()
     }
     $Alerts = @(Get-SDDiagnosticAlert -Summary $Summary)
+    $AlertText = @($Alerts | ForEach-Object { '{0} | {1} | {2}' -f $_.Area, $_.Mensagem, $_.Recomendacao })
     foreach ($Expected in @('reiniciar', 'Conectividade', 'Unidade C:', 'Disco SSD', 'Spooler', 'offline',
-            'fila', 'dispositivo', 'sem assinatura', '3 evento(s) critico', 'Drivers')) {
-        Assert-SD (@($Alerts | Where-Object { $_.Contains($Expected) }).Count -gt 0) "Alerta ausente: $Expected"
+            'fila', 'Dispositivos', 'sem assinatura', '3 evento(s) crítico', '"Drivers"', 'operadora')) {
+        Assert-SD (@($AlertText | Where-Object { $_.Contains($Expected) }).Count -gt 0) "Alerta ausente: $Expected"
+    }
+    foreach ($Alert in $Alerts) {
+        Assert-SD (-not [string]::IsNullOrWhiteSpace($Alert.Recomendacao)) ('Alerta sem recomendacao: ' + $Alert.Mensagem)
+        Assert-SD (-not [string]::IsNullOrWhiteSpace($Alert.Area)) ('Alerta sem area: ' + $Alert.Mensagem)
     }
     $Clean = [pscustomobject]@{ Sistema = [pscustomobject]@{ HorasLigado = 1 }; Erros = @() }
     Assert-SD (@(Get-SDDiagnosticAlert -Summary $Clean).Count -eq 0) 'Resumo limpo nao deveria ter alertas.'
@@ -170,6 +175,15 @@ try {
     Assert-SD ($Html -match 'SEM QUALQUER GARANTIA') 'HTML sem o aviso de garantia.'
     Assert-SD ($Html -match [regex]::Escape((Get-SDVersion))) 'HTML sem a versao.'
     Assert-SD ($Html -match "Content-Security-Policy") 'HTML sem Content-Security-Policy.'
+    foreach ($Expected in @('Relatório de diagnóstico', 'Ponto de atenção', 'Recomendação', 'Detalhes técnicos', 'Pouco espaço', 'Atenção')) {
+        Assert-SD $Html.Contains($Expected) "HTML sem o texto em portugues: $Expected"
+    }
+    foreach ($Raw in @('>POUCO ESPACO<', '>ATENCAO<', '>PercentLivre<', '>ComFilaParada<')) {
+        Assert-SD (-not $Html.Contains($Raw)) "HTML exibe valor tecnico sem traducao: $Raw"
+    }
+    Assert-SD ($Html.IndexOf('Detalhes técnicos') -lt $Html.IndexOf('Eventos críticos')) 'Eventos deveriam ficar em Detalhes tecnicos.'
+    $JsonCompanion = $HtmlPath.Replace('relatorio-', 'diagnostico-').Replace('.html', '.json')
+    Assert-SD (Test-Path -LiteralPath $JsonCompanion -PathType Leaf) 'Diagnostico JSON nao foi gravado junto do HTML.'
     $Invalid = $false
     try { $null = Export-SDHtmlReport -Summary ([pscustomobject]@{ Sistema = 'x' }) -DataFolder $Temp } catch { $Invalid = $true }
     Assert-SD $Invalid 'Export-SDHtmlReport deveria recusar resumo invalido.'
@@ -186,6 +200,8 @@ try {
         NewJson     = Join-Path $Reports 'relatorio-20261201-101010-003.json'
         OldForeign  = Join-Path $Reports 'notas-do-cliente.txt'
         OldArchive  = Join-Path $Logs 'acoes-20250101-101010.csv'
+        OldDiag     = Join-Path $Reports 'diagnostico-20250101-101010-004.json'
+        OldCompany  = Join-Path $Reports 'empresa-clinica-x-20250101-101010-005.html'
         OldCurrent  = Join-Path $Logs 'acoes.csv'
     }
     foreach ($Key in $Files.Keys) {
@@ -198,8 +214,8 @@ try {
     Assert-SD ($Simulated -eq 0 -and (Test-Path -LiteralPath $Files.OldJson)) '-WhatIf nao deveria remover arquivos.'
     Assert-SD ((Clear-SDOldData -DataFolder $Data -RetentionDays 0) -eq 0) 'RetentionDays 0 deveria desativar a limpeza.'
     $Removed = Clear-SDOldData -DataFolder $Data -RetentionDays 90 -Confirm:$false
-    Assert-SD ($Removed -eq 3) "Esperado remover 3 arquivos, removidos: $Removed"
-    foreach ($Key in @('OldJson', 'OldHtml', 'OldArchive')) {
+    Assert-SD ($Removed -eq 5) "Esperado remover 5 arquivos, removidos: $Removed"
+    foreach ($Key in @('OldJson', 'OldHtml', 'OldArchive', 'OldDiag', 'OldCompany')) {
         Assert-SD (-not (Test-Path -LiteralPath $Files[$Key])) "Arquivo antigo nao removido: $Key"
     }
     foreach ($Key in @('NewJson', 'OldForeign', 'OldCurrent')) {
@@ -219,10 +235,10 @@ try {
     Assert-SD ($Archived.Count -eq 1) 'Log grande deveria ser arquivado.'
     $NewLog = @(Get-Content -LiteralPath $Big -Encoding UTF8)
     Assert-SD ($NewLog.Count -eq 2 -and $NewLog[0] -eq 'DataHora,Acao,Status') 'Novo log deveria ter cabecalho e 1 registro.'
-    foreach ($Code in @('CONECTIVIDADE', 'DNS', 'SERVICOS', 'IMPRESSORAS', 'DRIVERS', 'ARMAZENAMENTO', 'EVENTOS', 'RELATORIO_HTML')) {
+    foreach ($Code in @('CONECTIVIDADE', 'DNS', 'SERVICOS', 'IMPRESSORAS', 'DRIVERS', 'ARMAZENAMENTO', 'EVENTOS', 'RELATORIO_HTML', 'RELATORIO_EMPRESA')) {
         Write-SDAuditEvent -Action $Code -Status 'OK' -DataFolder $AuditData
     }
-    Assert-SD (@(Get-Content -LiteralPath $Big -Encoding UTF8).Count -eq 10) 'Novos codigos de acao deveriam ser aceitos.'
+    Assert-SD (@(Get-Content -LiteralPath $Big -Encoding UTF8).Count -eq 11) 'Novos codigos de acao deveriam ser aceitos.'
 
     Write-Host '[9/9] Consultas reais ao Windows (somente leitura)...'
     Assert-SD (@(Get-SDStorageInfo).Count -ge 1) 'Nenhum volume local encontrado.'

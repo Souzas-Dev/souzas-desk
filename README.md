@@ -62,6 +62,9 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 | Armazenamento | Espaço livre por volume e saúde dos discos | ✅ v1.0 |
 | Eventos | Erros e eventos críticos recentes | ✅ v1.0 |
 | Relatório HTML | Diagnóstico completo com alertas, pronto para o cliente | ✅ v1.0 |
+| Recomendações | "O que fazer" em cada ponto de atenção, em português | ✅ Não lançado |
+| Relatório da empresa | Consolidado de várias máquinas em um único HTML | ✅ Não lançado |
+| Iniciador `.cmd` | Abre com dois cliques e grava ao lado da ferramenta (pendrive) | ✅ Não lançado |
 | Manutenção | Assistentes de reparo controlados | 🔜 Planejado |
 | Interface gráfica | Aplicativo desktop para Windows | 🔜 Planejado |
 
@@ -129,6 +132,10 @@ Get-ExecutionPolicy -List
 
 ### Iniciar a ferramenta
 
+Com dois cliques em **`Iniciar-SouzasDesk.cmd`**. O iniciador abre o Windows PowerShell 5.1 com `-ExecutionPolicy Bypass` **somente para aquele processo** (não altera a política do Windows; políticas definidas por Group Policy continuam valendo) e grava relatórios e logs na pasta `dados` ao lado da ferramenta. Assim, usado em pendrive, nada fica no computador atendido.
+
+Pelo terminal:
+
 ```powershell
 .\Start-SouzasDesk.ps1
 ```
@@ -172,6 +179,7 @@ Se a política de execução impedir o script, consulte o [guia de iniciantes](d
   [10] Armazenamento
   [11] Eventos criticos recentes
   [12] Diagnostico completo + relatorio HTML
+  [13] Relatorio consolidado da empresa
   [0]  Sair
 
 ------------------------------------------------
@@ -197,6 +205,7 @@ O projeto utiliza uma arquitetura modular, separando interface, consultas, relat
 souzas-desk/
 |
 |-- Start-SouzasDesk.ps1
+|-- Iniciar-SouzasDesk.cmd    (abre com dois cliques; dados ao lado da ferramenta)
 |
 |-- src/
 |   |-- SouzasDesk.psd1        (manifesto: fonte unica da versao)
@@ -210,7 +219,8 @@ souzas-desk/
 |       |-- DriverInfo.psm1
 |       |-- EventInfo.psm1
 |       |-- DiagnosticSummary.psm1 (diagnostico completo + alertas)
-|       |-- Reporting.psm1         (JSON e HTML)
+|       |-- Reporting.psm1         (JSON)
+|       |-- HtmlReport.psm1        (HTML por maquina e da empresa)
 |       |-- Audit.psm1
 |       |-- DataRetention.psm1
 |       `-- MenuAction.psm1
@@ -223,6 +233,7 @@ souzas-desk/
 |-- tests/
 |   |-- Smoke.Tests.ps1
 |   |-- Diagnostics.Tests.ps1
+|   |-- Atendimento.Tests.ps1
 |   |-- Action.Tests.ps1
 |   |-- Audit.Integration.Tests.ps1
 |   |-- Resilience.Tests.ps1
@@ -263,6 +274,7 @@ O Souzas Desk possui testes automatizados para Windows PowerShell 5.1.
 .\tests\Resilience.Tests.ps1
 .\tests\Smoke.Tests.ps1
 .\tests\Diagnostics.Tests.ps1
+.\tests\Atendimento.Tests.ps1
 .\tests\Version.Tests.ps1
 .\tests\License.Tests.ps1
 .\tests\ReleaseNotes.Tests.ps1
@@ -334,9 +346,10 @@ Consulte a [política de segurança](docs/SEGURANCA.md).
 | v0.1.3 | Processo de release e documentação | Implementada |
 | v0.1.4 | Procedência do pacote | Implementada |
 | v1.0.0 | Diagnósticos ampliados e relatório HTML | Implementada |
-| v1.1 | Assistentes de reparo com confirmação e segurança | Planejada |
-| v1.2 | Interface gráfica para Windows | Planejada |
-| v1.3 | Integrações opcionais com serviços Microsoft | Planejada |
+| v1.1 | Atendimento: relatório da empresa, recomendações e iniciador | Em desenvolvimento |
+| v1.2 | Assistentes de reparo com confirmação e segurança | Planejada |
+| v1.3 | Interface gráfica para Windows | Planejada |
+| v1.4 | Integrações opcionais com serviços Microsoft | Planejada |
 
 Acompanhe as próximas entregas no [roadmap técnico](docs/ROADMAP.md).
 

@@ -13,20 +13,21 @@
 #>
 
 # Servicos que costumam explicar problemas comuns de suporte.
+# Descricoes com acentos (vao para o HTML); o menu as converte com ConvertTo-SDPlainText.
 $script:KeyServices = [ordered]@{
-    'Winmgmt'           = 'Instrumentacao (WMI)'
+    'Winmgmt'           = 'Instrumentação (WMI)'
     'EventLog'          = 'Log de eventos'
     'Dhcp'              = 'Cliente DHCP'
     'Dnscache'          = 'Cliente DNS'
-    'LanmanWorkstation' = 'Estacao de trabalho (rede/SMB)'
+    'LanmanWorkstation' = 'Estação de trabalho (rede/SMB)'
     'NlaSvc'            = 'Reconhecimento de local de rede'
     'mpssvc'            = 'Firewall do Windows'
-    'WinDefend'         = 'Antivirus Microsoft Defender'
-    'Spooler'           = 'Spooler de impressao'
+    'WinDefend'         = 'Antivírus Microsoft Defender'
+    'Spooler'           = 'Spooler de impressão'
     'wuauserv'          = 'Windows Update'
-    'BITS'              = 'Transferencia inteligente (BITS)'
-    'W32Time'           = 'Horario do Windows'
-    'AudioSrv'          = 'Audio do Windows'
+    'BITS'              = 'Transferência inteligente (BITS)'
+    'W32Time'           = 'Horário do Windows'
+    'AudioSrv'          = 'Áudio do Windows'
 }
 
 function ConvertTo-SDServiceStatus {

@@ -23,80 +23,140 @@ foreach ($ModuleName in @('AppInfo', 'SystemInfo', 'NetworkInfo', 'StorageInfo',
 # Acima disso (em horas) recomenda reiniciar.
 $script:LongUptimeHours = 168
 
+# Recomendacao para cada conclusao do diagnostico de conectividade (pelo inicio do texto).
+$script:ConnectivityAdvice = [ordered]@{
+    'Sem adaptador'          = 'Verifique o cabo de rede ou o Wi-Fi e o driver do adaptador de rede.'
+    'O roteador'             = 'Reinicie o roteador; se não resolver, confira os cabos e a configuração da rede local.'
+    'Há internet, mas o DNS' = 'Ajuste os servidores DNS no roteador ou no adaptador de rede.'
+    'O DNS falhou'           = 'Reinicie o roteador e, se o problema continuar, acione a operadora.'
+    'Há internet (ICMP)'     = 'Verifique firewall, proxy ou antivírus que possam bloquear a navegação.'
+    'Rede local OK'          = 'Acione a operadora ou verifique proxy e firewall.'
+}
+
+function ConvertTo-SDAlert {
+    # Funcao interna (nao exportada): monta um alerta com recomendacao.
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)][string]$Area,
+        [Parameter(Mandatory = $true)][string]$Message,
+        [Parameter(Mandatory = $true)][string]$Advice
+    )
+
+    [pscustomobject][ordered]@{
+        Area         = $Area
+        Mensagem     = $Message
+        Recomendacao = $Advice
+    }
+}
+
 function Get-SDDiagnosticAlert {
     <#
     .SYNOPSIS
-        Gera a lista de alertas a partir de um resumo (logica pura).
+        Gera os alertas, com recomendacao, a partir de um resumo (logica pura).
+    .DESCRIPTION
+        Os textos tem acentos (sao exibidos no HTML). No console, use
+        ConvertTo-SDPlainText para remove-los.
     .PARAMETER Summary
         Objeto retornado por Get-SDDiagnosticSummary.
+    .OUTPUTS
+        PSCustomObject (Area, Mensagem, Recomendacao)
     .EXAMPLE
         Get-SDDiagnosticAlert -Summary $Resumo
     #>
     [CmdletBinding()]
-    [OutputType([string[]])]
     param(
         [Parameter(Mandatory = $true)]
         [psobject]$Summary
     )
 
-    $Alerts = New-Object System.Collections.ArrayList
-
     if ($null -ne $Summary.Sistema -and [double]$Summary.Sistema.HorasLigado -gt $script:LongUptimeHours) {
-        [void]$Alerts.Add(('Computador ligado ha {0} horas sem reiniciar: recomenda-se reiniciar.' -f $Summary.Sistema.HorasLigado))
+        ConvertTo-SDAlert -Area 'Sistema' `
+            -Message ('Computador ligado há {0} horas sem reiniciar.' -f $Summary.Sistema.HorasLigado) `
+            -Advice 'Reinicie o computador: muitas lentidões e falhas de atualização se resolvem assim.'
     }
 
-    if ($null -ne $Summary.Conectividade -and
-        -not ([string]$Summary.Conectividade.Conclusao).StartsWith('Conectividade OK', [StringComparison]::Ordinal)) {
-        [void]$Alerts.Add(('Conectividade: {0}' -f $Summary.Conectividade.Conclusao))
+    if ($null -ne $Summary.Conectividade) {
+        $Verdict = [string]$Summary.Conectividade.Conclusao
+        if (-not $Verdict.StartsWith('Conectividade OK', [StringComparison]::Ordinal)) {
+            $Advice = 'Repita o diagnóstico de conectividade depois de reiniciar o roteador.'
+            foreach ($Prefix in $script:ConnectivityAdvice.Keys) {
+                if ($Verdict.StartsWith($Prefix, [StringComparison]::Ordinal)) {
+                    $Advice = $script:ConnectivityAdvice[$Prefix]
+                    break
+                }
+            }
+            ConvertTo-SDAlert -Area 'Conectividade' -Message $Verdict -Advice $Advice
+        }
     }
 
     foreach ($Volume in @($Summary.Volumes)) {
         if ($null -ne $Volume -and $Volume.Situacao -ne 'OK') {
-            [void]$Alerts.Add(('Unidade {0} com {1}% livre ({2} GB).' -f $Volume.Unidade, $Volume.PercentLivre, $Volume.LivreGB))
+            ConvertTo-SDAlert -Area 'Armazenamento' `
+                -Message ('Unidade {0} com apenas {1}% livre ({2} GB).' -f $Volume.Unidade, $Volume.PercentLivre, $Volume.LivreGB) `
+                -Advice 'Libere espaço (arquivos temporários, downloads e lixeira) ou amplie o disco.'
         }
     }
 
     foreach ($Disk in @($Summary.Discos)) {
         if ($null -ne $Disk -and -not [string]::IsNullOrWhiteSpace($Disk.Saude) -and $Disk.Saude -ne 'Healthy') {
-            [void]$Alerts.Add(('Disco {0} com saude {1}: faca backup e avalie a troca.' -f $Disk.Disco, $Disk.Saude))
+            ConvertTo-SDAlert -Area 'Armazenamento' `
+                -Message ('Disco {0} com saúde "{1}".' -f $Disk.Disco, $Disk.Saude) `
+                -Advice 'Faça backup imediatamente e avalie a troca do disco.'
         }
     }
 
     foreach ($Service in @($Summary.Servicos)) {
         if ($null -ne $Service -and $Service.Situacao -eq 'ATENCAO') {
-            [void]$Alerts.Add(('Servico {0} ({1}) automatico e parado.' -f $Service.Descricao, $Service.Servico))
+            ConvertTo-SDAlert -Area 'Serviços' `
+                -Message ('Serviço "{0}" ({1}) deveria iniciar automaticamente, mas está parado.' -f $Service.Descricao, $Service.Servico) `
+                -Advice 'Inicie o serviço e verifique por que ele parou; se voltar a parar, avalie um reparo do Windows.'
         }
     }
 
     if ($null -ne $Summary.Impressoras -and [int]$Summary.Impressoras.Offline -gt 0) {
-        [void]$Alerts.Add(('{0} impressora(s) offline.' -f $Summary.Impressoras.Offline))
+        ConvertTo-SDAlert -Area 'Impressoras' `
+            -Message ('{0} impressora(s) offline.' -f $Summary.Impressoras.Offline) `
+            -Advice 'Confira se a impressora está ligada e conectada e desmarque "Usar impressora offline" no Windows.'
     }
     if ($null -ne $Summary.Impressoras -and [int]$Summary.Impressoras.ComFilaParada -gt 0) {
-        [void]$Alerts.Add(('{0} impressora(s) com trabalhos parados na fila.' -f $Summary.Impressoras.ComFilaParada))
+        ConvertTo-SDAlert -Area 'Impressoras' `
+            -Message ('{0} impressora(s) com trabalhos parados na fila.' -f $Summary.Impressoras.ComFilaParada) `
+            -Advice 'Cancele os trabalhos travados e reinicie o spooler de impressão.'
     }
 
+    foreach ($Device in @($Summary.DispositivosComProblema | Where-Object { $null -ne $_ } | Select-Object -First 5)) {
+        ConvertTo-SDAlert -Area 'Dispositivos' `
+            -Message ('{0}: {1}.' -f $Device.Dispositivo, $Device.Problema) `
+            -Advice 'Reinstale ou atualize o driver pelo site do fabricante; se persistir, verifique o hardware.'
+    }
     $Problems = @($Summary.DispositivosComProblema | Where-Object { $null -ne $_ })
-    if ($Problems.Count -gt 0) {
-        [void]$Alerts.Add(('{0} dispositivo(s) com problema no Gerenciador de Dispositivos.' -f $Problems.Count))
+    if ($Problems.Count -gt 5) {
+        ConvertTo-SDAlert -Area 'Dispositivos' `
+            -Message ('Mais {0} dispositivo(s) com problema.' -f ($Problems.Count - 5)) `
+            -Advice 'Veja a lista completa na seção Dispositivos com problema.'
     }
 
     if ($null -ne $Summary.Drivers -and [int]$Summary.Drivers.SemAssinatura -gt 0) {
-        [void]$Alerts.Add(('{0} driver(s) sem assinatura digital.' -f $Summary.Drivers.SemAssinatura))
+        ConvertTo-SDAlert -Area 'Drivers' `
+            -Message ('{0} driver(s) sem assinatura digital.' -f $Summary.Drivers.SemAssinatura) `
+            -Advice 'Substitua por drivers assinados, obtidos no site do fabricante.'
     }
 
     $Critical = @($Summary.Eventos | Where-Object { $null -ne $_ -and $_.Nivel -eq 'Critico' })
     if ($Critical.Count -gt 0) {
         $Total = ($Critical | Measure-Object -Property Ocorrencias -Sum).Sum
-        [void]$Alerts.Add(('{0} evento(s) critico(s) nos ultimos {1} dias.' -f $Total, $Summary.DiasEventos))
+        ConvertTo-SDAlert -Area 'Eventos' `
+            -Message ('{0} evento(s) crítico(s) nos últimos {1} dias.' -f $Total, $Summary.DiasEventos) `
+            -Advice 'Verifique desligamentos forçados, quedas de energia ou falhas de hardware; avalie o uso de nobreak.'
     }
 
     foreach ($Failure in @($Summary.Erros)) {
         if ($null -ne $Failure) {
-            [void]$Alerts.Add(('Secao "{0}" nao pode ser consultada.' -f $Failure.Secao))
+            ConvertTo-SDAlert -Area 'Diagnóstico' `
+                -Message ('A seção "{0}" não pôde ser consultada.' -f $Failure.Secao) `
+                -Advice 'Repita o diagnóstico; se persistir, use a opção específica do menu para ver o erro.'
         }
     }
-
-    return [string[]]@($Alerts)
 }
 
 function Get-SDDiagnosticSummary {
@@ -109,8 +169,12 @@ function Get-SDDiagnosticSummary {
         Nao executa o diagnostico de conectividade em etapas.
     .PARAMETER ShowProgress
         Exibe a barra de progresso.
+    .PARAMETER Label
+        Identificacao da maquina (ex.: Recepcao). Nao use o nome do computador.
+    .PARAMETER Company
+        Nome da empresa atendida.
     .EXAMPLE
-        Get-SDDiagnosticSummary
+        Get-SDDiagnosticSummary -Company 'Empresa X' -Label 'Recepcao'
     #>
     [CmdletBinding()]
     param(
@@ -118,6 +182,14 @@ function Get-SDDiagnosticSummary {
         [int]$EventDays = 7,
 
         [switch]$SkipConnectivity,
+
+        # Identificacao da maquina escolhida pelo tecnico (nao e o hostname).
+        [ValidateLength(0, 40)]
+        [string]$Label,
+
+        # Nome da empresa atendida, usado no relatorio consolidado.
+        [ValidateLength(0, 80)]
+        [string]$Company,
 
         [switch]$ShowProgress
     )
@@ -216,6 +288,8 @@ function Get-SDDiagnosticSummary {
 
     $Summary = [pscustomobject][ordered]@{
         Projeto                  = 'Souzas Desk'
+        Empresa                  = ([string]$Company).Trim()
+        Rotulo                   = ([string]$Label).Trim()
         Versao                   = Get-SDVersion
         GeradoEm                 = (Get-Date).ToString('o')
         Sistema                  = $System

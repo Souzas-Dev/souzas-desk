@@ -200,6 +200,8 @@ function Resolve-SDConnectivityVerdict {
     <#
     .SYNOPSIS
         Interpreta as etapas do diagnostico de conectividade (logica pura).
+    .DESCRIPTION
+        O texto tem acentos (vai para o HTML); no console use ConvertTo-SDPlainText.
     .PARAMETER Step
         Objetos com as propriedades Etapa e Resultado (OK, FALHA, IGNORADO).
     .EXAMPLE
@@ -222,19 +224,19 @@ function Resolve-SDConnectivityVerdict {
         return 'Sem adaptador ativo com IPv4: verifique cabo, Wi-Fi ou driver de rede.'
     }
     if ($Result['Gateway'] -eq 'FALHA' -and $Result['Internet'] -ne 'OK' -and $Result['HTTPS'] -ne 'OK') {
-        return 'O roteador (gateway) nao respondeu: problema provavel na rede local ou no roteador.'
+        return 'O roteador (gateway) não respondeu: problema provável na rede local ou no roteador.'
     }
     if ($Result['DNS'] -eq 'FALHA' -and ($Result['Internet'] -eq 'OK')) {
-        return 'Ha internet, mas o DNS falhou: verifique os servidores DNS configurados.'
+        return 'Há internet, mas o DNS falhou: verifique os servidores DNS configurados.'
     }
     if ($Result['DNS'] -eq 'FALHA') {
-        return 'O DNS falhou e a internet nao respondeu: problema provavel no provedor ou no roteador.'
+        return 'O DNS falhou e a internet não respondeu: problema provável no provedor ou no roteador.'
     }
     if ($Result['HTTPS'] -eq 'OK') {
         return 'Conectividade OK: rede local, DNS e acesso HTTPS funcionando.'
     }
     if ($Result['Internet'] -eq 'OK') {
-        return 'Ha internet (ICMP), mas o HTTPS falhou: verifique firewall, proxy ou antivirus.'
+        return 'Há internet (ICMP), mas o HTTPS falhou: verifique firewall, proxy ou antivírus.'
     }
     return 'Rede local OK, mas sem acesso externo: verifique provedor, proxy ou firewall.'
 }
