@@ -41,6 +41,7 @@
         'ConvertTo-SDPlainText',
         'Get-SDSystemInfo',
         'Get-SDNetworkInfo',
+        'Get-SDNetworkInfoFallback',
         'Test-SDConnectivity',
         'Test-SDValidTarget',
         'Test-SDDnsResolution',

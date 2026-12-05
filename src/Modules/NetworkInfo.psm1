@@ -5,12 +5,69 @@
 .SYNOPSIS
     Consulta dados das interfaces de rede e testa ping opcional.
 #>
-function Get-SDNetworkInfo {
+# Fonte principal. Substituida nos testes para simular a falha conhecida do
+# Get-NetIPConfiguration ("Cannot convert System.Object[] ... CimInstance"),
+# que ocorre com adaptadores duplicados ou virtuais (VPN, Hyper-V).
+$script:IPConfigurationProvider = { Get-NetIPConfiguration -ErrorAction Stop }
+
+function Get-SDNetworkInfoFallback {
+    <#
+    .SYNOPSIS
+        Monta a configuracao de rede sem Get-NetIPConfiguration.
+    .DESCRIPTION
+        Usa Get-NetAdapter, Get-NetIPAddress, Get-NetRoute e
+        Get-DnsClientServerAddress, consultados por interface. Retorna o mesmo
+        formato de Get-SDNetworkInfo. Usada quando a fonte principal falha.
+    .EXAMPLE
+        Get-SDNetworkInfoFallback
+    #>
     [CmdletBinding()]
     param()
 
-    $Configurations = @(Get-NetIPConfiguration -ErrorAction Stop |
-        Where-Object { $null -ne $_.IPv4Address -and $null -ne $_.NetAdapter -and $_.NetAdapter.Status -eq 'Up' })
+    $Adapters = @(Get-NetAdapter -ErrorAction Stop | Where-Object { $_.Status -eq 'Up' } | Sort-Object -Property ifIndex)
+    foreach ($Adapter in $Adapters) {
+        $Index = [int]$Adapter.ifIndex
+        $Addresses = @(Get-NetIPAddress -InterfaceIndex $Index -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+                ForEach-Object { [string]$_.IPAddress })
+        if ($Addresses.Count -eq 0) {
+            continue
+        }
+        $Gateways = @(Get-NetRoute -InterfaceIndex $Index -AddressFamily IPv4 -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue |
+                ForEach-Object { [string]$_.NextHop })
+        $Dns = @(Get-DnsClientServerAddress -InterfaceIndex $Index -ErrorAction SilentlyContinue |
+                ForEach-Object { $_.ServerAddresses } | Where-Object { $_ })
+
+        [pscustomobject][ordered]@{
+            Interface = [string]$Adapter.Name
+            IPv4      = $Addresses -join ', '
+            Gateway   = $Gateways -join ', '
+            DNS       = $Dns -join ', '
+        }
+    }
+}
+
+function Get-SDNetworkInfo {
+    <#
+    .SYNOPSIS
+        Lista as interfaces ativas com IPv4, gateway e DNS.
+    .DESCRIPTION
+        Usa Get-NetIPConfiguration; se ele falhar (erro conhecido em alguns
+        ambientes), usa Get-SDNetworkInfoFallback, que retorna o mesmo formato.
+    .EXAMPLE
+        Get-SDNetworkInfo | Format-Table
+    #>
+    [CmdletBinding()]
+    param()
+
+    try {
+        $Configurations = @(& $script:IPConfigurationProvider |
+                Where-Object { $null -ne $_.IPv4Address -and $null -ne $_.NetAdapter -and $_.NetAdapter.Status -eq 'Up' })
+    }
+    catch {
+        Write-Verbose ('Get-NetIPConfiguration falhou ({0}); usando consulta alternativa.' -f $_.Exception.Message)
+        Get-SDNetworkInfoFallback
+        return
+    }
 
     foreach ($Config in $Configurations) {
         $IPv4 = @($Config.IPv4Address | ForEach-Object { $_.IPAddress }) -join ', '
@@ -331,5 +388,5 @@ function Invoke-SDConnectivityCheck {
     }
 }
 
-Export-ModuleMember -Function Get-SDNetworkInfo, Test-SDConnectivity, Test-SDValidTarget, `
+Export-ModuleMember -Function Get-SDNetworkInfo, Get-SDNetworkInfoFallback, Test-SDConnectivity, Test-SDValidTarget, `
     Test-SDDnsResolution, Test-SDTcpPort, Resolve-SDConnectivityVerdict, Invoke-SDConnectivityCheck

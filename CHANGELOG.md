@@ -28,6 +28,10 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 - Menu mostra se a sessão é de administrador e separa as opções somente leitura (1 a 13) do assistente de reparo (14) (#52).
 - README, guia do cliente, SEGURANCA, SECURITY, ARQUITETURA, ROADMAP e `CLAUDE.md` atualizados para o novo escopo, com riscos e procedimentos de recuperação (#52).
 
+### Corrigido
+
+- A consulta de rede falhava quando `Get-NetIPConfiguration` lançava `Cannot convert the "System.Object[]" value ... to type CimInstance` (adaptadores duplicados ou virtuais; visto na CI do PR #55). `Get-SDNetworkInfo` passa a usar a consulta alternativa `Get-SDNetworkInfoFallback`, com o mesmo resultado (#56).
+
 ### Validação
 
 - Todos os testes de `tests\` executados no Windows PowerShell 5.1 (Windows 10 Pro, build 19045) e na CI; os reparos foram testados com as ações reais substituídas por um gravador.
