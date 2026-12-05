@@ -53,9 +53,15 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 | Rede | Interfaces IPv4, gateway e DNS | ✅ v0.1 |
 | Conectividade | Testes ICMP (ping) | ✅ v0.1 |
 | Relatórios | Exportação local em JSON | ✅ v0.1 |
-| Auditoria | Registro de operações em CSV | ✅ v0.1 |
-| Impressoras | Diagnósticos de impressão | 🔜 Planejado |
-| Drivers | Inventário e análise de drivers | 🔜 Planejado |
+| Auditoria | Registro de operações em CSV, com rotação e retenção | ✅ v0.1 |
+| Conectividade em etapas | Adaptador, gateway, DNS, internet e HTTPS, com conclusão | ✅ Não lançado |
+| DNS | Resolução de nomes e tempo de resposta | ✅ Não lançado |
+| Serviços | Serviços-chave e automáticos parados | ✅ Não lançado |
+| Impressoras | Estado, offline e fila parada | ✅ Não lançado |
+| Drivers | Dispositivos com problema e inventário de drivers | ✅ Não lançado |
+| Armazenamento | Espaço livre por volume e saúde dos discos | ✅ Não lançado |
+| Eventos | Erros e eventos críticos recentes | ✅ Não lançado |
+| Relatório HTML | Diagnóstico completo com alertas, pronto para o cliente | ✅ Não lançado |
 | Manutenção | Assistentes de reparo controlados | 🔜 Planejado |
 | Interface gráfica | Aplicativo desktop para Windows | 🔜 Planejado |
 
@@ -133,6 +139,14 @@ Para gravar relatórios e logs em outra pasta:
 .\Start-SouzasDesk.ps1 -DataFolder 'D:\Suporte\SouzasDesk'
 ```
 
+Para identificar o técnico ou a empresa no relatório HTML e ajustar a retenção (padrão: 90 dias; `0` desativa):
+
+```powershell
+.\Start-SouzasDesk.ps1 -Technician 'Sua Empresa' -RetentionDays 30
+```
+
+O passo a passo para quem vai usar a ferramenta no dia a dia está no [guia do cliente](docs/GUIA-DO-CLIENTE.md).
+
 Se a política de execução impedir o script, consulte o [guia de iniciantes](docs/INICIANTES.md). Não contorne políticas de segurança de computadores gerenciados.
 
 ---
@@ -146,11 +160,19 @@ Se a política de execução impedir o script, consulte o [guia de iniciantes](d
                 By Souzas Dev
 ================================================
 
-  [1] Informacoes do sistema
-  [2] Configuracao de rede
-  [3] Teste de conectividade (ping)
-  [4] Exportar relatorio JSON (sem IP/usuario)
-  [0] Sair
+  [1]  Informacoes do sistema
+  [2]  Configuracao de rede
+  [3]  Teste de conectividade (ping)
+  [4]  Exportar relatorio JSON (sem IP/usuario)
+  [5]  Diagnostico de conectividade em etapas
+  [6]  Teste de resolucao DNS
+  [7]  Servicos do Windows
+  [8]  Impressoras
+  [9]  Drivers e dispositivos
+  [10] Armazenamento
+  [11] Eventos criticos recentes
+  [12] Diagnostico completo + relatorio HTML
+  [0]  Sair
 
 ------------------------------------------------
 Modo: diagnostico (sem alteracoes no Windows)
@@ -181,9 +203,16 @@ souzas-desk/
 |   `-- Modules/
 |       |-- AppInfo.psm1
 |       |-- SystemInfo.psm1
-|       |-- NetworkInfo.psm1
-|       |-- Reporting.psm1
+|       |-- NetworkInfo.psm1       (rede, DNS, conectividade em etapas)
+|       |-- StorageInfo.psm1
+|       |-- ServiceInfo.psm1
+|       |-- PrinterInfo.psm1
+|       |-- DriverInfo.psm1
+|       |-- EventInfo.psm1
+|       |-- DiagnosticSummary.psm1 (diagnostico completo + alertas)
+|       |-- Reporting.psm1         (JSON e HTML)
 |       |-- Audit.psm1
+|       |-- DataRetention.psm1
 |       `-- MenuAction.psm1
 |
 |-- build/
@@ -193,6 +222,7 @@ souzas-desk/
 |
 |-- tests/
 |   |-- Smoke.Tests.ps1
+|   |-- Diagnostics.Tests.ps1
 |   |-- Action.Tests.ps1
 |   |-- Audit.Integration.Tests.ps1
 |   |-- Resilience.Tests.ps1
@@ -205,6 +235,7 @@ souzas-desk/
 |
 |-- docs/
 |   |-- INICIANTES.md
+|   |-- GUIA-DO-CLIENTE.md
 |   |-- ARQUITETURA.md
 |   |-- SEGURANCA.md
 |   |-- ROADMAP.md
@@ -231,6 +262,7 @@ O Souzas Desk possui testes automatizados para Windows PowerShell 5.1.
 .\tests\Audit.Integration.Tests.ps1
 .\tests\Resilience.Tests.ps1
 .\tests\Smoke.Tests.ps1
+.\tests\Diagnostics.Tests.ps1
 .\tests\Version.Tests.ps1
 .\tests\License.Tests.ps1
 .\tests\ReleaseNotes.Tests.ps1
@@ -242,6 +274,8 @@ O Souzas Desk possui testes automatizados para Windows PowerShell 5.1.
 O teste de lint requer PSScriptAnalyzer 1.25.0.
 
 Os testes verificam a execução das ações, a auditoria CSV real,
+a classificação dos diagnósticos com dados simulados, o escape e a
+privacidade do relatório HTML, a retenção e a rotação dos logs,
 a validação de entradas, falhas de armazenamento, sintaxe,
 qualidade estática do PowerShell, a extração das notas de
 release do CHANGELOG, a preparação de uma nova versão, os
@@ -268,9 +302,9 @@ A versão atual foi projetada para operar sem privilégios administrativos e sem
 - Não instala drivers ou programas.
 - Não executa comandos remotos.
 - Não envia telemetria para servidores externos.
-- Realiza ping apenas para um destino informado pelo usuário.
-- Armazena os logs localmente.
-- Omite IP, hostname e usuário dos relatórios JSON.
+- Realiza ping apenas para um destino informado pelo usuário e, no diagnóstico em etapas, para o gateway e um destino público (`1.1.1.1`), além de uma conexão TCP 443 com `www.microsoft.com`.
+- Armazena os logs localmente, com rotação ao passar de 1 MB e remoção dos arquivos do próprio Souzas Desk com mais de 90 dias.
+- Omite IP, hostname e usuário dos relatórios JSON e HTML; o HTML também omite nomes de impressora e mensagens de eventos.
 
 Os arquivos gerados ficam em `%LOCALAPPDATA%\SouzasDesk` (`reports\` e `logs\`), fora da pasta do código e gravável por usuário comum. É possível escolher outra pasta com `-DataFolder`.
 
@@ -291,7 +325,7 @@ Consulte a [política de segurança](docs/SEGURANCA.md).
 | v0.1.2 | Versão centralizada, dados em LOCALAPPDATA e releases empacotadas | Implementada |
 | v0.1.3 | Processo de release e documentação | Implementada |
 | v0.1.4 | Procedência do pacote | Implementada |
-| v0.2 | Diagnósticos ampliados de rede, drivers e impressoras | Planejada |
+| v0.2 | Diagnósticos ampliados de rede, drivers e impressoras | Implementada (lançamento previsto como v1.0) |
 | v0.3 | Assistentes de reparo com confirmação e segurança | Planejada |
 | v0.4 | Interface gráfica para Windows | Planejada |
 | v0.5 | Integrações opcionais com serviços Microsoft | Planejada |
@@ -305,6 +339,7 @@ Acompanhe as próximas entregas no [roadmap técnico](docs/ROADMAP.md).
 | Documento | Conteúdo |
 |---|---|
 | [Guia de iniciantes](docs/INICIANTES.md) | Fundamentos de PowerShell e primeiros passos |
+| [Guia do cliente](docs/GUIA-DO-CLIENTE.md) | Uso no dia a dia, leitura do relatório HTML e suporte |
 | [Arquitetura](docs/ARQUITETURA.md) | Organização e responsabilidades dos módulos |
 | [Segurança](docs/SEGURANCA.md) | Privacidade e controles de segurança |
 | [Roadmap](docs/ROADMAP.md) | Planejamento das próximas versões |

@@ -274,6 +274,45 @@ Permitir que quem baixa o zip confirme que ele foi gerado pelo workflow oficial 
 
 ---
 
+## 2026-12-05 — Diagnósticos ampliados para a v1.0
+
+### Objetivo
+
+Completar o escopo da v0.2 do ROADMAP como base da v1.0 para venda, mantendo o modo somente leitura e a licença GPLv3.
+
+### Decisões técnicas
+
+| Decisão | Justificativa |
+|---|---|
+| Um módulo por área (`StorageInfo`, `ServiceInfo`, `PrinterInfo`, `DriverInfo`, `EventInfo`) | Mantém a separação de responsabilidades da v0.1 |
+| Funções internas `ConvertTo-SD*` com a regra de classificação | Permitem testar a lógica com objetos simulados, sem depender do estado da máquina nem do Pester |
+| `Win32_Printer` em vez do módulo PrintManagement | Funciona sem administrador e em mais edições do Windows |
+| `Win32_Service` em vez de `Get-Service` | No PS 5.1, `Get-Service` não traz o tipo de inicialização |
+| Teste TCP 443 além do ping | Muitas redes bloqueiam ICMP; HTTPS mostra se a navegação funciona |
+| Seções isoladas no diagnóstico completo | A falha de uma consulta não derruba o relatório inteiro |
+| HTML autocontido com `HtmlEncode` e `Content-Security-Policy` | Nomes de dispositivos vêm do sistema e não podem injetar HTML ou scripts |
+| Relatório sem nomes de impressora e mensagens de eventos | Podem conter servidor, usuário ou nome do computador |
+| Retenção só por padrão de nome do Souzas Desk | Nunca apaga arquivos de outros programas nem o `acoes.csv` atual |
+
+### Testes realizados
+
+Windows 10 Pro, build 19045, Windows PowerShell 5.1, PSScriptAnalyzer 1.25.0:
+
+- Todos os 11 testes de `tests\` executados: exit 0 em todos.
+- `Diagnostics.Tests.ps1` (novo): classificação simulada, conclusões de conectividade, alertas, escape do HTML, retenção com `-WhatIf`, rotação do log e consultas reais de leitura.
+- Menu executado com entradas simuladas (opções 7, 8, 10, 12, opção inválida e 0): sem erros, auditoria com os novos códigos.
+- Diagnóstico em etapas executado com a rede sem acesso externo no momento: conclusão "Rede local OK, mas sem acesso externo", coerente com o estado real.
+
+**Resultado:** PASSOU (local). CI do GitHub ainda não executada neste registro.
+
+### Limitações
+
+- Validação em uma única configuração de Windows; Windows 11 e máquinas com impressoras de rede ainda não testados.
+- Serviços automáticos parados incluem serviços de início por gatilho: o número é indício, não defeito confirmado.
+- Scripts continuam sem assinatura Authenticode.
+
+---
+
 ## Modelo para novas sessões
 
 Copie esta estrutura sempre que registrar uma sessão real de desenvolvimento:

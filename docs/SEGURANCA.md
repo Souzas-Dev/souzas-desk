@@ -49,6 +49,16 @@ Os relatórios omitem IP, gateway, DNS, hostname, usuário, MAC e nome de interf
 
 Entretanto, ainda contêm características técnicas do computador e não devem ser considerados completamente anônimos.
 
+### Relatório HTML
+
+O relatório HTML (opção 12) segue as mesmas regras e também omite nomes de impressora (impressoras de rede costumam incluir o nome do servidor) e mensagens de eventos (podem conter usuário ou nome do computador). Os eventos aparecem apenas agrupados por origem e Id.
+
+Nomes de dispositivos, modelos de disco e letras de unidade aparecem, porque são necessários para o diagnóstico. Todo texto é escapado antes de entrar no HTML, e o arquivo não carrega scripts nem recursos externos.
+
+### Testes de rede automáticos
+
+O diagnóstico em etapas (opção 5 e opção 12) envia ping ao gateway e a `1.1.1.1`, consulta o DNS configurado e abre uma conexão TCP na porta 443 com `www.microsoft.com`. Nenhum dado do computador é enviado nessas conexões.
+
 ## 4. Auditoria local
 
 O arquivo:
@@ -146,7 +156,7 @@ Antes de executar a ferramenta em dispositivos gerenciados:
 
 - Não há criptografia específica para os arquivos gerados.
 - Não existe gerenciamento de permissões dentro do aplicativo.
-- Não há sistema de retenção ou exclusão automática de logs.
+- A retenção remove somente arquivos do próprio Souzas Desk; arquivos copiados para outros locais não são controlados.
 - Os scripts não possuem assinatura digital (Authenticode).
 - A validação do destino ICMP é básica.
 - Os testes automatizados ainda precisam de maior cobertura.

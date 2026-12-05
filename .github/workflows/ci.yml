@@ -64,6 +64,12 @@ jobs:
           & .\tests\Resilience.Tests.ps1
           if (-not $?) { exit 1 }
 
+      - name: Testar diagnosticos, relatorio HTML e retencao
+        shell: powershell
+        run: |
+          & .\tests\Diagnostics.Tests.ps1
+          if (-not $?) { exit 1 }
+
       - name: Testar versao e documentacao sincronizadas
         shell: powershell
         run: |
