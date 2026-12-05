@@ -157,6 +157,8 @@ Consulta as interfaces de rede ativas com IPv4.
 
 Retorna interface, IPv4, gateway e servidores DNS.
 
+Usa `Get-NetIPConfiguration`. Em alguns ambientes (adaptadores duplicados ou virtuais, VPN, Hyper-V; visto também no runner do GitHub) esse cmdlet lança `Cannot convert the "System.Object[]" value ... to type CimInstance`. Nesse caso, `Get-SDNetworkInfoFallback` monta o mesmo resultado com `Get-NetAdapter`, `Get-NetIPAddress`, `Get-NetRoute` e `Get-DnsClientServerAddress`, por interface. `Resilience.Tests.ps1` compara os dois caminhos e simula a falha.
+
 ### Test-SDConnectivity
 
 Recebe um destino e executa um teste ICMP.
