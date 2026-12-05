@@ -336,6 +336,40 @@ Publicar os diagnósticos ampliados (PR #43) como v1.0.0, primeira versão está
 
 ---
 
+## 2026-12-05 — Validação do pacote v1.0.0 publicado
+
+### Objetivo
+
+Conferir o pacote da release v1.0.0 como um cliente o receberia (Issue #46).
+
+### Ambiente
+
+Windows 10 Pro, build 19045, Windows PowerShell 5.1. Pacote baixado da página da release com `gh release download v1.0.0`.
+
+### Verificações realizadas
+
+| Verificação | Resultado |
+|---|---|
+| Workflow de release (run 47555087877): qualidade e publicação | PASSOU |
+| Release publicada como versão final (não rascunho nem pré-release) | PASSOU |
+| SHA256 do zip baixado igual ao `.sha256` publicado (`7602920e…0440fb`) | PASSOU |
+| `gh attestation verify SouzasDesk-v1.0.0.zip --repo Souzas-Dev/souzas-desk` | PASSOU (exit 0) |
+| Conteúdo do zip: 27 arquivos, 13 módulos, guia do cliente, LICENSE e NOTICE; sem `tests`, `build` nem `.github` | PASSOU |
+| Pacote extraído em pasta temporária e executado com `-DataFolder`: menu exibe `v1.0.0` | PASSOU |
+| Opção 1 (sistema) e opção 12 (diagnóstico completo + relatório HTML), com entradas simuladas | PASSOU |
+| Auditoria em `logs\acoes.csv` com `SISTEMA,OK` e `RELATORIO_HTML,OK` | PASSOU |
+
+### Não executado nesta validação
+
+- Opções 2 a 11 a partir do pacote baixado (executadas antes, a partir do repositório, nos testes e no menu com entradas simuladas).
+- Conferência visual do relatório HTML no navegador.
+- Gravação na pasta padrão `%LOCALAPPDATA%\SouzasDesk` a partir do pacote.
+- Windows 11 e computadores com impressoras de rede.
+
+**Resultado:** PASSOU nas verificações acima. Validação manual completa (opções 1 a 12 com operador, HTML no navegador) ainda pendente.
+
+---
+
 ## Modelo para novas sessões
 
 Copie esta estrutura sempre que registrar uma sessão real de desenvolvimento:

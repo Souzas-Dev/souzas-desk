@@ -285,7 +285,10 @@ entre manifesto, README, CHANGELOG e ROADMAP. Nenhum teste grava arquivos dentro
 **v1.0.0:** os 11 testes foram executados no Windows PowerShell 5.1
 (Windows 10 Pro, build 19045) e na CI, e o menu foi executado com
 entradas simuladas (opções 7, 8, 10, 12, opção inválida e 0). A
-validação manual do pacote zip publicado ainda deve ser registrada.
+verificação do pacote publicado está registrada no
+[DEVLOG](docs/DEVLOG.md): SHA256, atestado de procedência, conteúdo
+do zip e execução das opções 1 e 12 a partir do pacote. A validação
+manual completa das opções 1 a 12 ainda está pendente.
 
 **Validação manual:** o pacote da v0.1.3 foi validado em
 Windows 10 Pro, build 19045, em 2026-12-02: SHA256 conferido,
