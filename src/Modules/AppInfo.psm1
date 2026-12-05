@@ -119,4 +119,34 @@ function ConvertTo-SDPlainText {
     }
 }
 
-Export-ModuleMember -Function Get-SDVersion, Get-SDDefaultDataFolder, Get-SDLegalNotice, ConvertTo-SDPlainText
+function ConvertTo-SDCommandArgument {
+    <#
+    .SYNOPSIS
+        Formata um argumento para passagem segura a powershell.exe / Start-Process.
+    .DESCRIPTION
+        Aplica a regra de aspas do Windows (CommandLineToArgvW): dobra barras
+        invertidas antes de aspas duplas ou do fim da string e escapa aspas internas.
+    .PARAMETER Value
+        Texto do argumento.
+    .OUTPUTS
+        System.String
+    .EXAMPLE
+        ConvertTo-SDCommandArgument 'D:\Suporte\'
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory = $true, Position = 0)]
+        [AllowEmptyString()]
+        [AllowNull()]
+        [string]$Value
+    )
+
+    if ([string]::IsNullOrEmpty($Value)) {
+        return '""'
+    }
+    $Escaped = $Value -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1'
+    return ('"{0}"' -f $Escaped)
+}
+
+Export-ModuleMember -Function Get-SDVersion, Get-SDDefaultDataFolder, Get-SDLegalNotice, ConvertTo-SDPlainText, ConvertTo-SDCommandArgument

@@ -4,7 +4,8 @@
 
 | Versão | Situação |
 |---|---|
-| 0.1.x | MVP em desenvolvimento |
+| 1.2.x | Versão estável atual (diagnóstico + reparo controlado) |
+| 1.0.x - 1.1.x | Versões anteriores (somente leitura) |
 
 A inclusão de uma versão nesta tabela não
 representa homologação de segurança.
@@ -30,8 +31,6 @@ um canal privado sem revelar os detalhes da falha.
 
 ## Limitações
 
-A v0.1 ainda não possui auditoria de segurança
-independente nem testes completos em todos
-os ambientes Windows.
+A ferramenta ainda não possui auditoria de segurança independente nem validação completa de campo em todos os ambientes Windows 10 e 11. Os reparos da v1.2 (opção 14) ainda aguardam validação manual completa como administrador conforme `docs/VALIDACAO-REPAROS.md`.
 
 Consulte docs/SEGURANCA.md para detalhes técnicos.

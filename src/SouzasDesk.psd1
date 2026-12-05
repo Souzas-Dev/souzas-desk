@@ -39,6 +39,7 @@
         'Get-SDDefaultDataFolder',
         'Get-SDLegalNotice',
         'ConvertTo-SDPlainText',
+        'ConvertTo-SDCommandArgument',
         'Get-SDSystemInfo',
         'Get-SDNetworkInfo',
         'Get-SDNetworkInfoFallback',

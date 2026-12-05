@@ -1,5 +1,6 @@
 # Dados locais podem conter informacoes da maquina; NUNCA subir ao GitHub.
 data/
+dados/
 
 # Pacotes gerados por build/New-SDPackage.ps1
 dist/

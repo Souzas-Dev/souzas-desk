@@ -15,7 +15,7 @@
 
 # Padroes dos arquivos gerados pelo Souzas Desk.
 $script:ReportPattern = '^((relatorio|diagnostico)-\d{8}-\d{6}-\d{3}\.(json|html)|empresa-[a-z0-9-]+-\d{8}-\d{6}-\d{3}\.html)$'
-$script:ArchivedLogPattern = '^acoes-\d{8}-\d{6}\.csv$'
+$script:ArchivedLogPattern = '^(acoes|reparos)-\d{8}-\d{6}\.csv$'
 
 function Clear-SDOldData {
     <#

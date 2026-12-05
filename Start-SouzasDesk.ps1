@@ -188,10 +188,11 @@ function Confirm-SDTyped {
 
 function Open-SDElevatedSession {
     # Reabre o Souzas Desk como administrador (o Windows mostra o aviso do UAC).
-    $Arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $PSCommandPath),
-        '-DataFolder', ('"{0}"' -f $DataFolder))
+    $Arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass',
+        '-File', (ConvertTo-SDCommandArgument $PSCommandPath),
+        '-DataFolder', (ConvertTo-SDCommandArgument $DataFolder))
     if (-not [string]::IsNullOrWhiteSpace($Technician)) {
-        $Arguments += @('-Technician', ('"{0}"' -f $Technician))
+        $Arguments += @('-Technician', (ConvertTo-SDCommandArgument $Technician))
     }
     try {
         Start-Process -FilePath 'powershell.exe' -ArgumentList $Arguments -Verb RunAs -ErrorAction Stop | Out-Null

@@ -8,6 +8,19 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
+## [Não lançado]
+
+### Corrigido
+
+- Adicionada a pasta `dados/` ao `.gitignore` e removidos do índice do Git os logs e relatórios locais rastreados acidentalmente (#58).
+- Tratamento seguro de barras invertidas finais e aspas ao montar os argumentos de elevação em `Open-SDElevatedSession` via `ConvertTo-SDCommandArgument` (#58).
+- `Reset-SDPrintQueue` relê os arquivos da fila após parar o `Spooler` e evita que uma falha secundária de `StartService` no `finally` mascare o erro original caso a parada falhe (#58).
+- `Get-SDRepairSuggestion` passa a usar o código estruturado (`Codigo`) retornado por `Get-SDDiagnosticAlert`, mantendo compatibilidade com resumos antigos sem código (#58).
+- Adicionada rotação (1 MB) em `Write-SDRepairLog` e retenção de arquivos `reparos-*.csv` arquivados em `Clear-SDOldData` (#58).
+- Atualizadas as referências de versão em `docs/ARQUITETURA.md` e `SECURITY.md` (#58).
+
+---
+
 ## [1.2.0] - 2026-12-05
 
 ### Adicionado
