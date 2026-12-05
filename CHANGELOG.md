@@ -8,6 +8,27 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
+## [Não lançado]
+
+### Adicionado
+
+- Assistente de reparo controlado (opção 14, `Repair.psm1`), o único ponto que altera o Windows (#52):
+  - limpeza de temporários com mais de 24 h e, sob pedido, da Lixeira (`Clear-SDTempFile`);
+  - destravamento da fila de impressão (`Reset-SDPrintQueue`);
+  - limpeza do cache DNS, renovação do IP e redefinição de Winsock/TCP-IP (`Clear-SDDnsCache`, `Update-SDIpLease`, `Reset-SDNetworkStack`);
+  - início de serviço automático parado (`Start-SDStoppedService`);
+  - reinício de dispositivo com erro, com classes críticas bloqueadas (`Restart-SDProblemDevice`);
+  - DISM /RestoreHealth seguido de SFC /scannow (`Repair-SDWindowsSystem`).
+- Sugestão de reparos a partir do diagnóstico (`Get-SDRepairSuggestion`), simulação antes de cada reparo (`-WhatIf`), confirmação digitando `SIM`, ponto de restauração (`Checkpoint-SDRestorePoint`), reabertura como administrador e registro em `logs\reparos.csv` (#52).
+- Teste `Repair.Tests.ps1` na CI: todas as ações reais substituídas por um gravador, sem alterar o Windows (#52).
+
+### Modificado
+
+- Menu mostra se a sessão é de administrador e separa as opções somente leitura (1 a 13) do assistente de reparo (14) (#52).
+- README, guia do cliente, SEGURANCA, SECURITY, ARQUITETURA, ROADMAP e `CLAUDE.md` atualizados para o novo escopo, com riscos e procedimentos de recuperação (#52).
+
+---
+
 ## [1.1.0] - 2026-12-05
 
 ### Adicionado

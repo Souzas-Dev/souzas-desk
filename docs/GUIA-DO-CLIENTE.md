@@ -2,7 +2,7 @@
 
 Guia de uso para técnicos e empresas que usam o **Souzas Desk** no atendimento a computadores Windows.
 
-O Souzas Desk faz **somente diagnóstico**: ele lê informações do Windows e não altera configurações, não instala nada e não envia dados para servidores.
+O Souzas Desk **diagnostica** (opções 1 a 13, somente leitura) e, quando você pedir, **repara** problemas comuns (opção 14). Os reparos sempre mostram antes o que vão fazer e só rodam se você digitar `SIM`. A ferramenta não instala nada e não envia dados para servidores.
 
 ---
 
@@ -46,6 +46,31 @@ Para colocar o nome do técnico ou da sua empresa no relatório, abra pelo termi
 
 O pendrive passa a guardar dados técnicos de clientes: mantenha-o em local seguro e apague os relatórios depois de entregar.
 
+## 3.2 Assistente de reparo (opção 14)
+
+**Antes de reparar, peça autorização ao responsável pelo computador.** Os reparos alteram o Windows.
+
+1. Escolha a opção **14**. Se a janela não for de administrador, a ferramenta oferece reabrir como administrador (o Windows mostra o aviso de permissão).
+2. O Souzas Desk roda o diagnóstico e marca como **SUGERIDO** o reparo ligado a cada problema encontrado.
+3. Escolha o reparo. Aparecem o que ele faz, o risco, se exige reiniciar e o tempo estimado.
+4. A ferramenta mostra a **simulação** (o que seria feito, sem fazer nada).
+5. Digite **SIM** para executar. Qualquer outra resposta cancela.
+6. Nos reparos de maior impacto, um **ponto de restauração** é criado antes.
+7. No fim, a ferramenta pode rodar o diagnóstico de novo para conferir.
+
+| Reparo | Quando usar | Cuidados |
+|---|---|---|
+| Limpar temporários | Pouco espaço em disco | A Lixeira só é esvaziada se você pedir; não há como recuperar |
+| Destravar fila de impressão | Impressão travada | Trabalhos na fila precisam ser reenviados |
+| Limpar cache DNS | Sites que não abrem pelo nome | Seguro |
+| Renovar IP | Sem rede após trocar de roteador ou cabo | Derruba a conexão por segundos (e o acesso remoto) |
+| Redefinir Winsock e TCP/IP | Navegação falha mesmo com internet | **Risco alto:** pode apagar IP fixo, proxy e VPN; exige reiniciar |
+| Iniciar serviço parado | Serviço automático parado | Alguns serviços param sozinhos; prefira os ligados ao problema |
+| Reiniciar dispositivo com erro | Áudio, rede ou outro dispositivo parado | Discos, controladoras, teclado e mouse nunca são reiniciados |
+| Reparar arquivos do Windows | Erros e travamentos frequentes | 15 a 60 minutos; não feche a janela |
+
+**Como desfazer:** pelo ponto de restauração (Painel de Controle > Recuperação > Abrir a Restauração do Sistema, ou `rstrui.exe`). Arquivos apagados e trabalhos de impressão removidos não voltam. Cada reparo fica registrado em `dados\logs\reparos.csv`.
+
 ## 4. Opções do menu
 
 | Opção | O que faz | Quando usar |
@@ -63,6 +88,7 @@ O pendrive passa a guardar dados técnicos de clientes: mantenha-o em local segu
 | 11 | Erros e eventos críticos recentes | Travamentos, reinícios inesperados |
 | 12 | Tudo acima + relatório HTML | Atendimento completo e registro para o cliente |
 | 13 | Relatório consolidado da empresa | Fechar o atendimento de várias máquinas |
+| 14 | Assistente de reparo (altera o Windows) | Corrigir o que o diagnóstico encontrou |
 
 ## 5. Como ler o relatório HTML
 
@@ -95,9 +121,9 @@ Os relatórios **não** incluem IP, nome do computador, usuário, nomes de impre
 
 ## 8. O que o Souzas Desk não faz
 
-- Não corrige problemas automaticamente.
+- Não corrige nada sem você pedir e confirmar.
 - Não instala, atualiza nem remove drivers ou programas.
-- Não para, inicia nem altera serviços.
+- Não altera serviços além de iniciar um serviço automático parado escolhido por você.
 - Não acessa outros computadores.
 
 ## 9. Licença e garantia

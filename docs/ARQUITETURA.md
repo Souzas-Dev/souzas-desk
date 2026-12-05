@@ -34,6 +34,7 @@ souzas-desk/
 |       |-- HtmlReport.psm1
 |       |-- Audit.psm1
 |       |-- DataRetention.psm1
+|       |-- Repair.psm1
 |       `-- MenuAction.psm1
 |
 |-- build/
@@ -43,12 +44,14 @@ souzas-desk/
 |
 |-- tests/
 |   |-- Action.Tests.ps1
+|   |-- Atendimento.Tests.ps1
 |   |-- Audit.Integration.Tests.ps1
 |   |-- Diagnostics.Tests.ps1
 |   |-- License.Tests.ps1
 |   |-- Lint.Tests.ps1
 |   |-- Release.Tests.ps1
 |   |-- ReleaseNotes.Tests.ps1
+|   |-- Repair.Tests.ps1
 |   |-- Resilience.Tests.ps1
 |   |-- Smoke.Tests.ps1
 |   |-- Version.Tests.ps1
@@ -121,6 +124,7 @@ O menu principal importa o manifesto, que carrega todos os módulos, e coordena 
 | `HtmlReport.psm1` | Relatório HTML por máquina, diagnóstico JSON e relatório consolidado da empresa |
 | `Audit.psm1` | Registrar eventos locais, com rotação do CSV |
 | `DataRetention.psm1` | Remover relatórios e logs arquivados antigos do próprio Souzas Desk |
+| `Repair.psm1` | Assistente de reparo: catálogo, sugestões, simulação, ponto de restauração, reparos e registro. **Único módulo que altera o Windows** |
 | `MenuAction.psm1` | Executar uma ação e registrar o status, separando erros de diagnóstico e de auditoria |
 | `New-SDPackage.ps1` | Gerar o pacote zip e o SHA256 da versão |
 | `Get-SDReleaseNotes.ps1` | Extrair do CHANGELOG as notas da release da versão, recusando entradas vazias ou com `- TODO` |
@@ -189,6 +193,16 @@ Gera `reports\relatorio-*.html` autocontido (CSS embutido, sem scripts, com `Con
 
 Remove acentos (normalização Unicode) para o console do PS 5.1. Os textos têm uma única fonte, com acentos.
 
+### Assistente de reparo (Repair.psm1)
+
+- `Get-SDRepairCatalog`: os 8 reparos com risco, administrador, ponto de restauração, reinício e tempo.
+- `Get-SDRepairSuggestion`: lógica pura que liga cada ponto de atenção do diagnóstico a um reparo.
+- `Invoke-SDRepair`: confere administrador e alvo, executa o reparo e grava `logs\reparos.csv` (exceto em simulação).
+- Reparos (`Clear-SDTempFile`, `Reset-SDPrintQueue`, `Clear-SDDnsCache`, `Update-SDIpLease`, `Reset-SDNetworkStack`, `Start-SDStoppedService`, `Restart-SDProblemDevice`, `Repair-SDWindowsSystem`): todos com `SupportsShouldProcess` (`-WhatIf`) e retorno padrão (`Reparo`, `Alvo`, `Resultado`, `Detalhe`, `ReiniciarNecessario`).
+- `Checkpoint-SDRestorePoint`: ponto de restauração; trata Proteção do Sistema desativada e o limite de um ponto a cada 24 horas.
+- **Ponto único de efeito colateral:** toda ação que altera o sistema passa por `$script:Runner` (scriptblocks para processos nativos, arquivos, serviços, DNS, dispositivos, Lixeira e ponto de restauração). Os testes trocam o `Runner` por um gravador e a checagem de administrador por um valor simulado.
+- A confirmação (`SIM`) e o ponto de restauração são conduzidos pelo menu, que mostra a simulação antes.
+
 ### Clear-SDOldData
 
 Remove apenas arquivos com o padrão de nome do Souzas Desk (`relatorio-*.json|html`, `diagnostico-*.json`, `empresa-*.html` e `acoes-*.csv` arquivados) mais antigos que `-RetentionDays`. Suporta `-WhatIf`. Nunca remove o `acoes.csv` atual nem arquivos de outros programas.
@@ -224,7 +238,8 @@ Arquivos gerados localmente, por padrão em `%LOCALAPPDATA%\SouzasDesk` (ou na p
 |   `-- empresa-*.html
 `-- logs\
     |-- acoes.csv
-    `-- acoes-*.csv   (arquivados pela rotacao)
+    |-- acoes-*.csv   (arquivados pela rotacao)
+    `-- reparos.csv   (assistente de reparo)
 ```
 
 Os dados ficam fora da pasta do código. O `.gitignore` mantém `data/` (usada até a v0.1.1) e `dist/` (pacotes gerados) fora do versionamento.

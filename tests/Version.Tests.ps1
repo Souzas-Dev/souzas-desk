@@ -23,7 +23,8 @@ $Esperadas = @(
     'Get-SDServiceStatus', 'Get-SDPrinterInfo', 'Get-SDDeviceProblem',
     'Get-SDDriverSummary', 'Get-SDRecentEvent', 'Get-SDDiagnosticSummary',
     'Export-SDHtmlReport', 'Clear-SDOldData', 'Export-SDCompanyReport',
-    'Get-SDSavedDiagnostic', 'ConvertTo-SDPlainText'
+    'Get-SDSavedDiagnostic', 'ConvertTo-SDPlainText', 'Invoke-SDRepair',
+    'Get-SDRepairCatalog', 'Get-SDRepairSuggestion', 'Checkpoint-SDRestorePoint', 'Test-SDAdministrator'
 )
 foreach ($Nome in $Esperadas) {
     if (-not (Get-Command -Name $Nome -Module 'SouzasDesk' -ErrorAction SilentlyContinue)) {

@@ -416,6 +416,40 @@ Publicar os recursos de atendimento (PR #49) como v1.1.0 (Issue #50).
 
 ---
 
+## 2026-12-05 — Assistente de reparo controlado (base da v1.2)
+
+### Objetivo
+
+Corrigir os problemas apontados pelo diagnóstico (Issue #52), mantendo o diagnóstico somente leitura e tornando cada reparo explícito, reversível quando possível e registrado.
+
+### Decisões técnicas
+
+| Decisão | Justificativa |
+|---|---|
+| Um único módulo (`Repair.psm1`) altera o Windows | Facilita revisão e auditoria; os diagnósticos continuam sem efeito colateral |
+| `$script:Runner` como ponto único de efeito colateral | Os testes trocam as ações reais por um gravador; nem a CI (que roda como administrador) nem o teste local alteram a máquina |
+| Simulação (`-WhatIf`) exibida sempre antes da confirmação | O técnico e o cliente veem exatamente o que será feito |
+| Confirmação digitando `SIM` | Evita execução por um Enter distraído |
+| Ponto de restauração nos reparos de maior impacto | Permite desfazer pelo Windows; sem ele, nova confirmação |
+| Lixeira só sob pedido | Esvaziar a Lixeira apaga arquivos do usuário sem recuperação |
+| `ipconfig /renew` sem `/release` | Menos disruptivo; não derruba a conexão antes de pedir o novo endereço |
+| DISM antes do SFC | Ordem recomendada: o SFC usa a imagem que o DISM repara |
+| Classes de dispositivo bloqueadas (discos, controladoras, sistema, teclado, mouse) | Reiniciar esses dispositivos pode travar o computador ou tirar o controle do usuário |
+| IP fixo verificado só em adaptadores físicos | O teste local mostrou adaptadores virtuais (Hyper-V/WSL) que são fixos por natureza |
+| `finally` no spooler e no dispositivo | O serviço e o dispositivo voltam mesmo se o passo anterior falhar |
+
+### Testes realizados
+
+Windows 10 Pro, build 19045, Windows PowerShell 5.1, sessão de usuário comum:
+
+- Todos os testes de `tests\` executados (incluindo o novo `Repair.Tests.ps1`): exit 0 em todos.
+- Menu, opção 14, como usuário comum: o assistente sugeriu reiniciar o dispositivo de áudio com erro, mostrou a simulação da limpeza (214 arquivos, 226 MB) e, com a confirmação recusada, nada foi apagado (717 arquivos em TEMP antes e depois) nem registrado em `reparos.csv`.
+- Reparos que exigem administrador foram recusados sem elevação.
+
+**Resultado:** PASSOU (local). **Nenhum reparo foi executado de verdade** nesta sessão; a validação real de cada reparo, como administrador, em computadores de teste está pendente.
+
+---
+
 ## Modelo para novas sessões
 
 Copie esta estrutura sempre que registrar uma sessão real de desenvolvimento:

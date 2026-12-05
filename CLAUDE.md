@@ -5,7 +5,7 @@ Detalhes ficam em [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ARQUITETURA.md](docs
 
 ## Contexto
 
-- **Souzas Desk:** Windows Support Toolkit em **Windows PowerShell 5.1**, modular, somente diagnóstico (não faz reparos nem altera o Windows).
+- **Souzas Desk:** Windows Support Toolkit em **Windows PowerShell 5.1**, modular. Diagnóstico somente de leitura (opções 1 a 13) e assistente de reparo controlado (opção 14, desde a v1.2), o único ponto que altera o Windows.
 - Autor humano único: Eduardo Souza. A IA é apoio e isso não é escondido. **Souzas Dev** é marca pessoal, não empresa.
 - O autor está em formação rumo a Cloud Engineer: **explique o porquê** das decisões.
 - Licença GPLv3 (`GPL-3.0-only`) com termos da Seção 7 no `NOTICE`. O crédito **"By Souzas Dev"** é obrigatório e não pode ser removido.
@@ -79,6 +79,7 @@ Ações críticas ou difíceis de desfazer. O restante do fluxo (Issue, branch, 
 
 - Relatórios não expõem IP, hostname nem usuário sem necessidade.
 - Nada de segredos no código, em commits ou em Issues.
+- **Reparos:** toda ação que altera o Windows fica em `src/Modules/Repair.psm1`, passa por `$script:Runner`, suporta `-WhatIf` e é registrada em `logs\reparos.csv`. O menu mostra a simulação e exige digitar `SIM`. Testes **nunca** executam ações reais: substituem o `Runner` por um gravador (`tests/Repair.Tests.ps1`).
 - Nunca desabilite controles de segurança: verificação de assinatura do PSScriptAnalyzer, `permissions` mínimas nos workflows (escrita só no job de release), `persist-credentials: false`, atestado de procedência com action fixada por SHA. `tests/Workflow.Tests.ps1` confere esses pontos.
 
 ## Comunicação

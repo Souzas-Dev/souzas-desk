@@ -65,7 +65,7 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 | Recomendações | "O que fazer" em cada ponto de atenção, em português | ✅ v1.1 |
 | Relatório da empresa | Consolidado de várias máquinas em um único HTML | ✅ v1.1 |
 | Iniciador `.cmd` | Abre com dois cliques e grava ao lado da ferramenta (pendrive) | ✅ v1.1 |
-| Manutenção | Assistentes de reparo controlados | 🔜 Planejado |
+| Reparos | Limpeza, fila de impressão, rede, serviços, dispositivos e arquivos do Windows, com simulação e confirmação | ✅ Não lançado |
 | Interface gráfica | Aplicativo desktop para Windows | 🔜 Planejado |
 
 ---
@@ -180,10 +180,11 @@ Se a política de execução impedir o script, consulte o [guia de iniciantes](d
   [11] Eventos criticos recentes
   [12] Diagnostico completo + relatorio HTML
   [13] Relatorio consolidado da empresa
+  [14] Assistente de reparo (ALTERA o Windows)
   [0]  Sair
 
 ------------------------------------------------
-Modo: diagnostico (sem alteracoes no Windows)
+Opcoes 1 a 13: somente leitura. Opcao 14: reparos com confirmacao.
 Dados locais: %LOCALAPPDATA%\SouzasDesk
 ------------------------------------------------
 By Souzas Dev | Copyright (C) 2026 Eduardo Souza
@@ -223,6 +224,7 @@ souzas-desk/
 |       |-- HtmlReport.psm1        (HTML por maquina e da empresa)
 |       |-- Audit.psm1
 |       |-- DataRetention.psm1
+|       |-- Repair.psm1            (assistente de reparo: unico modulo que altera o Windows)
 |       `-- MenuAction.psm1
 |
 |-- build/
@@ -234,6 +236,7 @@ souzas-desk/
 |   |-- Smoke.Tests.ps1
 |   |-- Diagnostics.Tests.ps1
 |   |-- Atendimento.Tests.ps1
+|   |-- Repair.Tests.ps1
 |   |-- Action.Tests.ps1
 |   |-- Audit.Integration.Tests.ps1
 |   |-- Resilience.Tests.ps1
@@ -275,6 +278,7 @@ O Souzas Desk possui testes automatizados para Windows PowerShell 5.1.
 .\tests\Smoke.Tests.ps1
 .\tests\Diagnostics.Tests.ps1
 .\tests\Atendimento.Tests.ps1
+.\tests\Repair.Tests.ps1
 .\tests\Version.Tests.ps1
 .\tests\License.Tests.ps1
 .\tests\ReleaseNotes.Tests.ps1
@@ -322,9 +326,16 @@ Testes em outros computadores ainda são recomendados.
 
 ## 🔒 Segurança e privacidade
 
-A versão atual foi projetada para operar sem privilégios administrativos e sem alterações de configurações do sistema.
+Os diagnósticos (opções 1 a 13) operam sem privilégios administrativos e sem alterar o sistema. O **assistente de reparo** (opção 14) é o único ponto que altera o Windows, e sempre:
 
-- Não executa reparos automáticos.
+- mostra antes o que vai fazer (simulação) e só executa se você digitar `SIM`;
+- cria um ponto de restauração antes dos reparos de maior impacto, quando o Windows permite;
+- exige administrador nos reparos que precisam (e oferece reabrir o Souzas Desk elevado);
+- registra cada reparo em `logs\reparos.csv`.
+
+Além disso:
+
+- Nunca corrige nada automaticamente, sem pedido.
 - Não instala drivers ou programas.
 - Não executa comandos remotos.
 - Não envia telemetria para servidores externos.
@@ -353,7 +364,7 @@ Consulte a [política de segurança](docs/SEGURANCA.md).
 | v0.1.4 | Procedência do pacote | Implementada |
 | v1.0.0 | Diagnósticos ampliados e relatório HTML | Implementada |
 | v1.1.0 | Atendimento: relatório da empresa e recomendações | Implementada |
-| v1.2 | Assistentes de reparo com confirmação e segurança | Planejada |
+| v1.2 | Assistentes de reparo com confirmação e segurança | Em desenvolvimento |
 | v1.3 | Interface gráfica para Windows | Planejada |
 | v1.4 | Integrações opcionais com serviços Microsoft | Planejada |
 

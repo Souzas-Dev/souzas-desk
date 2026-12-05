@@ -1,6 +1,6 @@
 # Segurança e privacidade — Souzas Desk
 
-Política técnica de segurança aplicável ao **Souzas Desk v0.1.x** (atualizada na v0.1.4).
+Política técnica de segurança do **Souzas Desk** (atualizada com o assistente de reparo da v1.2).
 
 ## 1. Princípios
 
@@ -11,23 +11,22 @@ O projeto segue os princípios de:
 - Execução local e transparente.
 - Proteção de informações técnicas.
 - Registro controlado das operações.
-- Consentimento antes de futuras ações que modifiquem o sistema.
+- Consentimento explícito antes de qualquer ação que modifique o sistema.
 
-## 2. Escopo da versão atual
+## 2. Escopo
 
-A v0.1.x realiza consultas e diagnósticos.
+As opções 1 a 13 realizam somente consultas e diagnósticos, sem privilégios administrativos.
 
-Não executa automaticamente:
+A opção 14 (assistente de reparo, v1.2) pode, **somente quando o usuário escolhe e digita `SIM`**:
 
-- SFC ou DISM.
-- Reparos em disco.
-- Alterações de DNS ou rede.
-- Instalação de programas e drivers.
-- Reinicialização de serviços.
-- Modificações no registro do Windows.
-- Execução remota de comandos.
+- Apagar arquivos temporários com mais de 24 horas e, se pedido, esvaziar a Lixeira.
+- Parar o spooler, apagar trabalhos de impressão travados e iniciar o spooler.
+- Limpar o cache DNS, renovar o IP (DHCP) e redefinir Winsock e TCP/IP.
+- Iniciar um serviço automático parado.
+- Desativar e reativar um dispositivo com erro.
+- Executar DISM /RestoreHealth e SFC /scannow.
 
-As operações atuais não exigem privilégios administrativos.
+Nunca executa: instalação de programas ou drivers, reparos em disco (chkdsk), alterações diretas no registro do Windows nem execução remota de comandos.
 
 ## 3. Coleta de informações
 
@@ -170,18 +169,26 @@ Antes de executar a ferramenta em dispositivos gerenciados:
 - Os testes automatizados ainda precisam de maior cobertura.
 - A validação funcional foi registrada em uma configuração de Windows (ver DEVLOG).
 
-## 10. Controles para versões futuras
+## 10. Controles do assistente de reparo
 
-Antes de introduzir reparos, implementar:
+| Controle | Como funciona |
+|---|---|
+| Separação | Toda ação que altera o Windows está em `Repair.psm1`; os diagnósticos não importam nada que altere o sistema |
+| Simulação | Cada reparo suporta `-WhatIf`; o menu mostra a simulação antes de pedir confirmação |
+| Confirmação | É preciso digitar `SIM` (maiúsculas); qualquer outra resposta cancela |
+| Privilégios | Reparos que exigem administrador recusam rodar sem elevação; o menu oferece reabrir elevado (UAC) |
+| Ponto de restauração | Criado antes de redefinir a rede, reiniciar dispositivo e reparar o sistema; sem ele, é preciso confirmar de novo |
+| Riscos | Cada reparo informa risco, necessidade de reinício e tempo; avisos extras para IP fixo, acesso remoto e Lixeira |
+| Limites | Só serviços automáticos parados; nunca reinicia discos, controladoras, teclado, mouse ou dispositivos do sistema |
+| Falhas | O spooler e o dispositivo são reativados mesmo se o passo anterior falhar (`finally`) |
+| Registro | `logs\reparos.csv` com data, reparo, alvo, resultado e detalhe (sem IP, usuário ou nome do computador) |
+| Testes | `tests/Repair.Tests.ps1` substitui as ações reais por um gravador; a CI nunca altera o Windows |
 
-- Verificação de privilégios.
-- Confirmação explícita.
-- Avaliação e comunicação de riscos.
-- Simulação quando possível.
-- Registro de operações.
-- Tratamento de falhas.
-- Procedimentos de recuperação.
-- Testes automatizados apropriados.
+### Recuperação
+
+- **Ponto de restauração:** `rstrui.exe` ou Painel de Controle > Recuperação > Abrir a Restauração do Sistema. O Windows cria no máximo um ponto a cada 24 horas; nesse caso vale o mais recente.
+- **Rede redefinida:** reconfigure IP fixo, proxy e VPN anotados antes; o assistente lista os adaptadores físicos com IP fixo antes de executar.
+- **Não recuperável:** arquivos temporários apagados, Lixeira esvaziada e trabalhos de impressão removidos.
 
 ## 11. Comunicação de problemas
 

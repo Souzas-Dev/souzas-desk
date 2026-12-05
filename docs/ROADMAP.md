@@ -15,7 +15,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 | v0.1.4 | Procedência do pacote | Implementada |
 | v1.0.0 | Diagnósticos ampliados e relatório HTML | Implementada |
 | v1.1.0 | Atendimento: relatório da empresa e recomendações | Implementada |
-| v1.2 | Assistentes de reparo controlados | Planejada |
+| v1.2 | Assistentes de reparo controlados | Em desenvolvimento |
 | v1.3 | Interface gráfica para Windows | Planejada |
 | v1.4 | Integrações opcionais Microsoft | Planejada |
 
@@ -105,13 +105,17 @@ As rotinas operam somente em modo de leitura.
 
 ## v1.2 — Manutenção controlada
 
-- [ ] Avaliar integração de SFC.
-- [ ] Avaliar integração de DISM.
-- [ ] Criar modo de simulação.
-- [ ] Verificar privilégios necessários.
-- [ ] Exigir confirmação antes de mudanças.
-- [ ] Registrar resultados e falhas.
-- [ ] Documentar riscos e procedimentos de recuperação.
+- [x] Integrar SFC e DISM (DISM /RestoreHealth seguido de SFC /scannow).
+- [x] Limpeza de temporários (Lixeira só sob pedido) e destravamento da fila de impressão.
+- [x] Rede: limpar cache DNS, renovar IP e redefinir Winsock/TCP-IP.
+- [x] Iniciar serviço automático parado e reiniciar dispositivo com erro (classes críticas bloqueadas).
+- [x] Criar modo de simulação (`-WhatIf`, exibida antes de cada reparo).
+- [x] Verificar privilégios necessários e reabrir como administrador.
+- [x] Exigir confirmação antes de mudanças (digitar `SIM`).
+- [x] Ponto de restauração antes dos reparos de maior impacto.
+- [x] Registrar resultados e falhas (`logs\reparos.csv`).
+- [x] Documentar riscos e procedimentos de recuperação.
+- [ ] Validar cada reparo em computadores reais (Windows 10 e 11).
 
 ## v1.3 — Interface gráfica
 

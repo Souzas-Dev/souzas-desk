@@ -76,6 +76,12 @@ jobs:
           & .\tests\Atendimento.Tests.ps1
           if (-not $?) { exit 1 }
 
+      - name: Testar assistente de reparo (sem alterar o Windows)
+        shell: powershell
+        run: |
+          & .\tests\Repair.Tests.ps1
+          if (-not $?) { exit 1 }
+
       - name: Testar versao e documentacao sincronizadas
         shell: powershell
         run: |

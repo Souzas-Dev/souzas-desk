@@ -19,7 +19,7 @@ function Write-SDAuditEvent {
         # Mantenha igual ao ValidateSet de Invoke-SDAction (MenuAction.psm1).
         [Parameter(Mandatory = $true)]
         [ValidateSet('SISTEMA', 'REDE', 'PING', 'RELATORIO', 'CONECTIVIDADE', 'DNS', 'SERVICOS',
-            'IMPRESSORAS', 'DRIVERS', 'ARMAZENAMENTO', 'EVENTOS', 'RELATORIO_HTML', 'RELATORIO_EMPRESA', 'TESTE')]
+            'IMPRESSORAS', 'DRIVERS', 'ARMAZENAMENTO', 'EVENTOS', 'RELATORIO_HTML', 'RELATORIO_EMPRESA', 'REPARO', 'TESTE')]
         [string] $Action,
         [Parameter(Mandatory = $true)][ValidateSet('OK', 'ERRO')][string] $Status,
         [Parameter(Mandatory = $true)][string] $DataFolder
