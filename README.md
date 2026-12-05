@@ -378,6 +378,7 @@ Acompanhe as próximas entregas no [roadmap técnico](docs/ROADMAP.md).
 |---|---|
 | [Guia de iniciantes](docs/INICIANTES.md) | Fundamentos de PowerShell e primeiros passos |
 | [Guia do cliente](docs/GUIA-DO-CLIENTE.md) | Uso no dia a dia, leitura do relatório HTML e suporte |
+| [Validação dos reparos](docs/VALIDACAO-REPAROS.md) | Roteiro para validar os reparos de verdade antes de uma versão |
 | [Arquitetura](docs/ARQUITETURA.md) | Organização e responsabilidades dos módulos |
 | [Segurança](docs/SEGURANCA.md) | Privacidade e controles de segurança |
 | [Roadmap](docs/ROADMAP.md) | Planejamento das próximas versões |

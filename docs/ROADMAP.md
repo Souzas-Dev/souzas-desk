@@ -115,7 +115,7 @@ As rotinas operam somente em modo de leitura.
 - [x] Ponto de restauração antes dos reparos de maior impacto.
 - [x] Registrar resultados e falhas (`logs\reparos.csv`).
 - [x] Documentar riscos e procedimentos de recuperação.
-- [ ] Validar cada reparo em computadores reais (Windows 10 e 11).
+- [ ] Validar cada reparo em computadores reais (Windows 10 e 11), seguindo `docs/VALIDACAO-REPAROS.md`.
 
 ## v1.3 — Interface gráfica
 

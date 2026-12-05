@@ -21,6 +21,7 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
   - DISM /RestoreHealth seguido de SFC /scannow (`Repair-SDWindowsSystem`).
 - Sugestão de reparos a partir do diagnóstico (`Get-SDRepairSuggestion`), simulação antes de cada reparo (`-WhatIf`), confirmação digitando `SIM`, ponto de restauração (`Checkpoint-SDRestorePoint`), reabertura como administrador e registro em `logs\reparos.csv` (#52).
 - Teste `Repair.Tests.ps1` na CI: todas as ações reais substituídas por um gravador, sem alterar o Windows (#52).
+- Roteiro de validação manual dos reparos em `docs/VALIDACAO-REPAROS.md` (#52).
 
 ### Modificado
 
