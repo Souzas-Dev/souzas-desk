@@ -14,7 +14,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 | v0.1.3 | Processo de release e documentação | Implementada |
 | v0.1.4 | Procedência do pacote | Implementada |
 | v1.0.0 | Diagnósticos ampliados e relatório HTML | Implementada |
-| v1.1 | Atendimento: relatório da empresa, recomendações e iniciador | Em desenvolvimento |
+| v1.1.0 | Atendimento: relatório da empresa e recomendações | Implementada |
 | v1.2 | Assistentes de reparo controlados | Planejada |
 | v1.3 | Interface gráfica para Windows | Planejada |
 | v1.4 | Integrações opcionais Microsoft | Planejada |
@@ -93,7 +93,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 
 As rotinas operam somente em modo de leitura.
 
-## v1.1 — Atendimento
+## v1.1.0 — Atendimento
 
 - [x] Relatório HTML com acentos, rótulos e estados em português.
 - [x] Recomendação ("o que fazer") em cada ponto de atenção.

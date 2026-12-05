@@ -8,7 +8,7 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
-## [Não lançado]
+## [1.1.0] - 2026-12-05
 
 ### Adicionado
 
@@ -30,6 +30,17 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 ### Corrigido
 
 - O escape do HTML usava `WebUtility.HtmlEncode`, que no .NET Framework converte letras acentuadas em entidades numéricas; agora só `& < > " '` são escapados (#48).
+
+### Validação
+
+- Todos os testes de `tests\` executados no Windows PowerShell 5.1 (Windows 10 Pro, build 19045) e na CI.
+- Pacote gerado com `New-SDPackage.ps1`, extraído em pasta temporária e executado pelo `Iniciar-SouzasDesk.cmd` com entradas simuladas: opção 12 em duas máquinas da mesma empresa e opção 13; todos os arquivos ficaram na pasta `dados`.
+
+### Limitações
+
+- Fluxo de atendimento ainda não validado em um atendimento real nem no Windows 11.
+- `Get-SDDiagnosticAlert` passou a retornar objetos (antes, texto); integrações que liam o texto precisam usar `Mensagem`.
+- Scripts continuam sem assinatura digital (Authenticode).
 
 - DEVLOG e README registram a verificação do pacote v1.0.0 publicado: SHA256, atestado de procedência, conteúdo do zip e execução das opções 1 e 12 (#46).
 
