@@ -149,6 +149,24 @@ function Get-SDRepairCatalog {
     }
 }
 
+# Tamanho maximo de logs\reparos.csv antes da rotacao (alinhado a Audit.psm1).
+$script:MaxRepairLogBytes = 1MB
+
+# Mapeamento estruturado de codigo de alerta (Get-SDDiagnosticAlert) para reparo(s).
+$script:AlertRepairMap = @{
+    'ARMAZENAMENTO_POUCO_ESPACO' = @('LIMPEZA_TEMP')
+    'IMPRESSORAS_FILA_PARADA'    = @('FILA_IMPRESSAO')
+    'CONECTIVIDADE_SEM_DNS'      = @('DNS_CACHE')
+    'CONECTIVIDADE_REDE_LOCAL'   = @('DNS_CACHE')
+    'CONECTIVIDADE_DNS_SEM_REDE' = @('DNS_CACHE', 'RENOVAR_IP')
+    'CONECTIVIDADE_ROTEADOR'     = @('RENOVAR_IP')
+    'CONECTIVIDADE_HTTPS'        = @('RESET_REDE')
+    'SERVICOS_AUTO_PARADO'       = @('INICIAR_SERVICO')
+    'DISPOSITIVOS_PROBLEMA'      = @('REINICIAR_DISPOSITIVO')
+    'DISPOSITIVOS_MAIS'          = @('REINICIAR_DISPOSITIVO')
+    'EVENTOS_CRITICOS'           = @('REPARO_SISTEMA')
+}
+
 function Get-SDRepairSuggestion {
     <#
     .SYNOPSIS
@@ -174,6 +192,20 @@ function Get-SDRepairSuggestion {
 
     foreach ($Alert in @($Summary.Alertas | Where-Object { $null -ne $_ -and -not ($_ -is [string]) })) {
         $Message = [string]$Alert.Mensagem
+        $Code = ''
+        if ($null -ne $Alert.PSObject.Properties['Codigo']) {
+            $Code = [string]$Alert.Codigo
+        }
+        if (-not [string]::IsNullOrWhiteSpace($Code)) {
+            if ($script:AlertRepairMap.ContainsKey($Code)) {
+                foreach ($RepairId in $script:AlertRepairMap[$Code]) {
+                    & $Suggest $RepairId $Message
+                }
+            }
+            continue
+        }
+
+        # Fallback por area/texto para resumos antigos ou simulacoes sem Codigo.
         switch ([string]$Alert.Area) {
             'Armazenamento' {
                 if ($Message.StartsWith('Unidade', [StringComparison]::Ordinal)) {
@@ -451,8 +483,13 @@ function Reset-SDPrintQueue {
     }
 
     $Removed = 0
+    $Stopped = $false
     try {
         & $script:Runner.StopService 'Spooler'
+        $Stopped = $true
+        if (Test-Path -LiteralPath $SpoolFolder -PathType Container) {
+            $Jobs = @(Get-ChildItem -LiteralPath $SpoolFolder -File -Force -ErrorAction SilentlyContinue)
+        }
         foreach ($Job in $Jobs) {
             try {
                 & $script:Runner.RemoveFile $Job.FullName
@@ -465,7 +502,15 @@ function Reset-SDPrintQueue {
     }
     finally {
         # O spooler sempre volta a rodar, mesmo se algo falhar no meio.
-        & $script:Runner.StartService 'Spooler'
+        try {
+            & $script:Runner.StartService 'Spooler'
+        }
+        catch {
+            if ($Stopped) {
+                throw
+            }
+            Write-Verbose ('Nao foi possivel iniciar o Spooler apos falha ao parar: {0}' -f $_.Exception.Message)
+        }
     }
     return ConvertTo-SDRepairResult -Id 'FILA_IMPRESSAO' -Status 'OK' -Target 'Spooler' `
         -Detail ('Spooler reiniciado; {0} arquivo(s) da fila apagado(s). Reenvie as impressões pendentes.' -f $Removed)
@@ -655,6 +700,13 @@ function Write-SDRepairLog {
         New-Item -Path $LogFolder -ItemType Directory -Force -ErrorAction Stop | Out-Null
     }
     $File = Join-Path $LogFolder 'reparos.csv'
+    $Current = Get-Item -LiteralPath $File -ErrorAction SilentlyContinue
+    if ($null -ne $Current -and $Current.Length -ge $script:MaxRepairLogBytes) {
+        $Archive = Join-Path $LogFolder ('reparos-{0}.csv' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+        if (-not (Test-Path -LiteralPath $Archive)) {
+            Move-Item -LiteralPath $File -Destination $Archive -ErrorAction Stop
+        }
+    }
     [pscustomobject][ordered]@{
         DataHora  = (Get-Date).ToString('o')
         Reparo    = $Result.Reparo

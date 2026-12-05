@@ -159,6 +159,7 @@ try {
     foreach ($Alert in $Alerts) {
         Assert-SD (-not [string]::IsNullOrWhiteSpace($Alert.Recomendacao)) ('Alerta sem recomendacao: ' + $Alert.Mensagem)
         Assert-SD (-not [string]::IsNullOrWhiteSpace($Alert.Area)) ('Alerta sem area: ' + $Alert.Mensagem)
+        Assert-SD (-not [string]::IsNullOrWhiteSpace($Alert.Codigo)) ('Alerta sem codigo: ' + $Alert.Mensagem)
     }
     $Clean = [pscustomobject]@{ Sistema = [pscustomobject]@{ HorasLigado = 1 }; Erros = @() }
     Assert-SD (@(Get-SDDiagnosticAlert -Summary $Clean).Count -eq 0) 'Resumo limpo nao deveria ter alertas.'
@@ -200,9 +201,11 @@ try {
         NewJson     = Join-Path $Reports 'relatorio-20261201-101010-003.json'
         OldForeign  = Join-Path $Reports 'notas-do-cliente.txt'
         OldArchive  = Join-Path $Logs 'acoes-20250101-101010.csv'
+        OldRepair   = Join-Path $Logs 'reparos-20250101-101010.csv'
         OldDiag     = Join-Path $Reports 'diagnostico-20250101-101010-004.json'
         OldCompany  = Join-Path $Reports 'empresa-clinica-x-20250101-101010-005.html'
         OldCurrent  = Join-Path $Logs 'acoes.csv'
+        OldRepCurr  = Join-Path $Logs 'reparos.csv'
     }
     foreach ($Key in $Files.Keys) {
         Set-Content -LiteralPath $Files[$Key] -Value 'x'
@@ -214,11 +217,11 @@ try {
     Assert-SD ($Simulated -eq 0 -and (Test-Path -LiteralPath $Files.OldJson)) '-WhatIf nao deveria remover arquivos.'
     Assert-SD ((Clear-SDOldData -DataFolder $Data -RetentionDays 0) -eq 0) 'RetentionDays 0 deveria desativar a limpeza.'
     $Removed = Clear-SDOldData -DataFolder $Data -RetentionDays 90 -Confirm:$false
-    Assert-SD ($Removed -eq 5) "Esperado remover 5 arquivos, removidos: $Removed"
-    foreach ($Key in @('OldJson', 'OldHtml', 'OldArchive', 'OldDiag', 'OldCompany')) {
+    Assert-SD ($Removed -eq 6) "Esperado remover 6 arquivos, removidos: $Removed"
+    foreach ($Key in @('OldJson', 'OldHtml', 'OldArchive', 'OldRepair', 'OldDiag', 'OldCompany')) {
         Assert-SD (-not (Test-Path -LiteralPath $Files[$Key])) "Arquivo antigo nao removido: $Key"
     }
-    foreach ($Key in @('NewJson', 'OldForeign', 'OldCurrent')) {
+    foreach ($Key in @('NewJson', 'OldForeign', 'OldCurrent', 'OldRepCurr')) {
         Assert-SD (Test-Path -LiteralPath $Files[$Key]) "Arquivo que deveria ficar foi removido: $Key"
     }
     Assert-SD ((Clear-SDOldData -DataFolder (Join-Path $Temp 'nao-existe')) -eq 0) 'Pasta inexistente deveria retornar 0.'

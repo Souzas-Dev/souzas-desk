@@ -102,6 +102,10 @@ try {
     $Https = @(Get-SDRepairSuggestion -Summary ([pscustomobject]@{ Alertas = @([pscustomobject]@{ Area = 'Conectividade'; Mensagem = 'Há internet (ICMP), mas o HTTPS falhou.' }) }))
     Assert-SD ($Https.Count -eq 1 -and $Https[0].Id -eq 'RESET_REDE') 'HTTPS falhando deveria sugerir RESET_REDE.'
     Assert-SD (@(Get-SDRepairSuggestion -Summary ([pscustomobject]@{ Alertas = @() })).Count -eq 0) 'Sem alertas nao deveria haver sugestao.'
+    $ByCode = @(Get-SDRepairSuggestion -Summary ([pscustomobject]@{
+                Alertas = @([pscustomobject]@{ Codigo = 'IMPRESSORAS_FILA_PARADA'; Area = 'Outro'; Mensagem = 'Texto alterado' })
+            }))
+    Assert-SD ($ByCode.Count -eq 1 -and $ByCode[0].Id -eq 'FILA_IMPRESSAO') 'Sugestao deveria usar Codigo mesmo quando o texto mudar.'
 
     Write-Host '[3/8] Classes de dispositivo protegidas...'
     Assert-SD (Test-SDDeviceRepairAllowed -Class 'MEDIA') 'MEDIA deveria poder ser reiniciado.'
@@ -163,6 +167,16 @@ try {
     Assert-SD (@($Log | Where-Object { $_.Reparo -eq 'RESET_REDE' -and $_.Resultado -eq 'OK' }).Count -eq 1) 'Registro de RESET_REDE ausente.'
     Assert-SD ((Get-Content -LiteralPath $RepairLog -TotalCount 1) -match 'DataHora.*Reparo.*Alvo.*Resultado.*Detalhe') 'Cabecalho de reparos.csv inesperado.'
 
+    $RotData = Join-Path $Temp 'rotacao-reparo'
+    $RotLogs = Join-Path $RotData 'logs'
+    New-Item -ItemType Directory -Path $RotLogs -Force | Out-Null
+    $BigRepair = Join-Path $RotLogs 'reparos.csv'
+    $Stream = [System.IO.File]::Create($BigRepair)
+    try { $Stream.SetLength(1MB + 10) } finally { $Stream.Dispose() }
+    Write-SDRepairLog -Result ([pscustomobject]@{ Reparo = 'DNS_CACHE'; Alvo = ''; Resultado = 'OK'; Detalhe = 'ok' }) -DataFolder $RotData
+    Assert-SD (@(Get-ChildItem -LiteralPath $RotLogs -Filter 'reparos-*.csv').Count -eq 1) 'reparos.csv grande deveria ser arquivado.'
+    Assert-SD (@(Import-Csv -LiteralPath $BigRepair -Encoding UTF8).Count -eq 1) 'Novo reparos.csv deveria conter o registro pos-rotacao.'
+
     Write-Host '[7/8] Fila de impressao e limpeza em pasta de teste...'
     Initialize-Call
     $Spool = Join-Path $Temp 'spool'
@@ -178,6 +192,18 @@ try {
     $Thrown = $false
     try { $null = Reset-SDPrintQueue -SpoolFolder $Spool } catch { $Thrown = $true }
     Assert-SD ($Thrown -and (Get-Call) -contains 'StartService Spooler') 'O spooler deveria ser iniciado mesmo se a parada falhar.'
+
+    Initialize-Call
+    & $RepairModule {
+        $script:FailStop = $true
+        $script:Runner.StartService = { param($Name) [void]$script:Calls.Add("StartService $Name"); throw 'falha secundaria start' }
+    }
+    $OriginalErr = ''
+    try { $null = Reset-SDPrintQueue -SpoolFolder $Spool } catch { $OriginalErr = $_.Exception.Message }
+    Assert-SD ($OriginalErr -eq 'falha simulada') "Falha secundaria no finally mascarou o erro original: '$OriginalErr'"
+    & $RepairModule {
+        $script:Runner.StartService = { param($Name) [void]$script:Calls.Add("StartService $Name") }
+    }
 
     Initialize-Call
     $TempFolder = Join-Path $Temp 'temporarios'

@@ -1,6 +1,6 @@
 # Arquitetura do Souzas Desk
 
-Documentação técnica da arquitetura modular do **Souzas Desk** (atualizada na v0.1.2).
+Documentação técnica da arquitetura modular do **Souzas Desk** (atualizada na v1.2.0).
 
 ## 1. Visão geral
 

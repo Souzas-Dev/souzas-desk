@@ -57,10 +57,14 @@ $Temp = Join-Path $env:TEMP ('SD-Atendimento-' + [guid]::NewGuid().ToString('N')
 New-Item -ItemType Directory -Path $Temp -Force | Out-Null
 
 try {
-    Write-Host '[1/4] Texto do console sem acentos...'
+    Write-Host '[1/4] Texto do console sem acentos e argumentos de processo...'
     Assert-SD ((ConvertTo-SDPlainText 'Atenção: serviço não respondeu. Área crítica!') -eq 'Atencao: servico nao respondeu. Area critica!') 'ConvertTo-SDPlainText nao removeu os acentos.'
     Assert-SD ((ConvertTo-SDPlainText '') -eq '') 'Texto vazio deveria continuar vazio.'
     Assert-SD ((ConvertTo-SDPlainText 'Sem acento 123') -eq 'Sem acento 123') 'Texto sem acento deveria ficar igual.'
+    Assert-SD ((ConvertTo-SDCommandArgument 'D:\Suporte\') -eq '"D:\Suporte\\"') 'Barra final deveria ser dobrada em argumento.'
+    Assert-SD ((ConvertTo-SDCommandArgument 'C:\') -eq '"C:\\"') 'Raiz de unidade deveria dobrar barra final.'
+    Assert-SD ((ConvertTo-SDCommandArgument 'Tech "A"') -eq '"Tech \"A\""') 'Aspas internas deveriam ser escapadas.'
+    Assert-SD ((ConvertTo-SDCommandArgument '') -eq '""') 'Texto vazio deveria virar aspas vazias.'
 
     Write-Host '[2/4] Relatorio consolidado da empresa...'
     $Advice = 'Libere espaço em disco.'

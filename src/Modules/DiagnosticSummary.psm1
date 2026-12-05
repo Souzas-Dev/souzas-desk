@@ -25,12 +25,30 @@ $script:LongUptimeHours = 168
 
 # Recomendacao para cada conclusao do diagnostico de conectividade (pelo inicio do texto).
 $script:ConnectivityAdvice = [ordered]@{
-    'Sem adaptador'          = 'Verifique o cabo de rede ou o Wi-Fi e o driver do adaptador de rede.'
-    'O roteador'             = 'Reinicie o roteador; se não resolver, confira os cabos e a configuração da rede local.'
-    'Há internet, mas o DNS' = 'Ajuste os servidores DNS no roteador ou no adaptador de rede.'
-    'O DNS falhou'           = 'Reinicie o roteador e, se o problema continuar, acione a operadora.'
-    'Há internet (ICMP)'     = 'Verifique firewall, proxy ou antivírus que possam bloquear a navegação.'
-    'Rede local OK'          = 'Acione a operadora ou verifique proxy e firewall.'
+    'Sem adaptador'          = @{
+        Codigo = 'CONECTIVIDADE_SEM_ADAPTADOR'
+        Texto  = 'Verifique o cabo de rede ou o Wi-Fi e o driver do adaptador de rede.'
+    }
+    'O roteador'             = @{
+        Codigo = 'CONECTIVIDADE_ROTEADOR'
+        Texto  = 'Reinicie o roteador; se não resolver, confira os cabos e a configuração da rede local.'
+    }
+    'Há internet, mas o DNS' = @{
+        Codigo = 'CONECTIVIDADE_SEM_DNS'
+        Texto  = 'Ajuste os servidores DNS no roteador ou no adaptador de rede.'
+    }
+    'O DNS falhou'           = @{
+        Codigo = 'CONECTIVIDADE_DNS_SEM_REDE'
+        Texto  = 'Reinicie o roteador e, se o problema continuar, acione a operadora.'
+    }
+    'Há internet (ICMP)'     = @{
+        Codigo = 'CONECTIVIDADE_HTTPS'
+        Texto  = 'Verifique firewall, proxy ou antivírus que possam bloquear a navegação.'
+    }
+    'Rede local OK'          = @{
+        Codigo = 'CONECTIVIDADE_REDE_LOCAL'
+        Texto  = 'Acione a operadora ou verifique proxy e firewall.'
+    }
 }
 
 function ConvertTo-SDAlert {
@@ -39,10 +57,12 @@ function ConvertTo-SDAlert {
     param(
         [Parameter(Mandatory = $true)][string]$Area,
         [Parameter(Mandatory = $true)][string]$Message,
-        [Parameter(Mandatory = $true)][string]$Advice
+        [Parameter(Mandatory = $true)][string]$Advice,
+        [string]$Code = ''
     )
 
     [pscustomobject][ordered]@{
+        Codigo       = $Code
         Area         = $Area
         Mensagem     = $Message
         Recomendacao = $Advice
@@ -59,7 +79,7 @@ function Get-SDDiagnosticAlert {
     .PARAMETER Summary
         Objeto retornado por Get-SDDiagnosticSummary.
     .OUTPUTS
-        PSCustomObject (Area, Mensagem, Recomendacao)
+        PSCustomObject (Codigo, Area, Mensagem, Recomendacao)
     .EXAMPLE
         Get-SDDiagnosticAlert -Summary $Resumo
     #>
@@ -70,7 +90,7 @@ function Get-SDDiagnosticAlert {
     )
 
     if ($null -ne $Summary.Sistema -and [double]$Summary.Sistema.HorasLigado -gt $script:LongUptimeHours) {
-        ConvertTo-SDAlert -Area 'Sistema' `
+        ConvertTo-SDAlert -Code 'SISTEMA_UPTIME_ALTO' -Area 'Sistema' `
             -Message ('Computador ligado há {0} horas sem reiniciar.' -f $Summary.Sistema.HorasLigado) `
             -Advice 'Reinicie o computador: muitas lentidões e falhas de atualização se resolvem assim.'
     }
@@ -78,20 +98,22 @@ function Get-SDDiagnosticAlert {
     if ($null -ne $Summary.Conectividade) {
         $Verdict = [string]$Summary.Conectividade.Conclusao
         if (-not $Verdict.StartsWith('Conectividade OK', [StringComparison]::Ordinal)) {
+            $Code = 'CONECTIVIDADE_FALHA'
             $Advice = 'Repita o diagnóstico de conectividade depois de reiniciar o roteador.'
             foreach ($Prefix in $script:ConnectivityAdvice.Keys) {
                 if ($Verdict.StartsWith($Prefix, [StringComparison]::Ordinal)) {
-                    $Advice = $script:ConnectivityAdvice[$Prefix]
+                    $Code = $script:ConnectivityAdvice[$Prefix].Codigo
+                    $Advice = $script:ConnectivityAdvice[$Prefix].Texto
                     break
                 }
             }
-            ConvertTo-SDAlert -Area 'Conectividade' -Message $Verdict -Advice $Advice
+            ConvertTo-SDAlert -Code $Code -Area 'Conectividade' -Message $Verdict -Advice $Advice
         }
     }
 
     foreach ($Volume in @($Summary.Volumes)) {
         if ($null -ne $Volume -and $Volume.Situacao -ne 'OK') {
-            ConvertTo-SDAlert -Area 'Armazenamento' `
+            ConvertTo-SDAlert -Code 'ARMAZENAMENTO_POUCO_ESPACO' -Area 'Armazenamento' `
                 -Message ('Unidade {0} com apenas {1}% livre ({2} GB).' -f $Volume.Unidade, $Volume.PercentLivre, $Volume.LivreGB) `
                 -Advice 'Libere espaço (arquivos temporários, downloads e lixeira) ou amplie o disco.'
         }
@@ -99,7 +121,7 @@ function Get-SDDiagnosticAlert {
 
     foreach ($Disk in @($Summary.Discos)) {
         if ($null -ne $Disk -and -not [string]::IsNullOrWhiteSpace($Disk.Saude) -and $Disk.Saude -ne 'Healthy') {
-            ConvertTo-SDAlert -Area 'Armazenamento' `
+            ConvertTo-SDAlert -Code 'ARMAZENAMENTO_DISCO_SAUDE' -Area 'Armazenamento' `
                 -Message ('Disco {0} com saúde "{1}".' -f $Disk.Disco, $Disk.Saude) `
                 -Advice 'Faça backup imediatamente e avalie a troca do disco.'
         }
@@ -107,37 +129,37 @@ function Get-SDDiagnosticAlert {
 
     foreach ($Service in @($Summary.Servicos)) {
         if ($null -ne $Service -and $Service.Situacao -eq 'ATENCAO') {
-            ConvertTo-SDAlert -Area 'Serviços' `
+            ConvertTo-SDAlert -Code 'SERVICOS_AUTO_PARADO' -Area 'Serviços' `
                 -Message ('Serviço "{0}" ({1}) deveria iniciar automaticamente, mas está parado.' -f $Service.Descricao, $Service.Servico) `
                 -Advice 'Inicie o serviço e verifique por que ele parou; se voltar a parar, avalie um reparo do Windows.'
         }
     }
 
     if ($null -ne $Summary.Impressoras -and [int]$Summary.Impressoras.Offline -gt 0) {
-        ConvertTo-SDAlert -Area 'Impressoras' `
+        ConvertTo-SDAlert -Code 'IMPRESSORAS_OFFLINE' -Area 'Impressoras' `
             -Message ('{0} impressora(s) offline.' -f $Summary.Impressoras.Offline) `
             -Advice 'Confira se a impressora está ligada e conectada e desmarque "Usar impressora offline" no Windows.'
     }
     if ($null -ne $Summary.Impressoras -and [int]$Summary.Impressoras.ComFilaParada -gt 0) {
-        ConvertTo-SDAlert -Area 'Impressoras' `
+        ConvertTo-SDAlert -Code 'IMPRESSORAS_FILA_PARADA' -Area 'Impressoras' `
             -Message ('{0} impressora(s) com trabalhos parados na fila.' -f $Summary.Impressoras.ComFilaParada) `
             -Advice 'Cancele os trabalhos travados e reinicie o spooler de impressão.'
     }
 
     foreach ($Device in @($Summary.DispositivosComProblema | Where-Object { $null -ne $_ } | Select-Object -First 5)) {
-        ConvertTo-SDAlert -Area 'Dispositivos' `
+        ConvertTo-SDAlert -Code 'DISPOSITIVOS_PROBLEMA' -Area 'Dispositivos' `
             -Message ('{0}: {1}.' -f $Device.Dispositivo, $Device.Problema) `
             -Advice 'Reinstale ou atualize o driver pelo site do fabricante; se persistir, verifique o hardware.'
     }
     $Problems = @($Summary.DispositivosComProblema | Where-Object { $null -ne $_ })
     if ($Problems.Count -gt 5) {
-        ConvertTo-SDAlert -Area 'Dispositivos' `
+        ConvertTo-SDAlert -Code 'DISPOSITIVOS_MAIS' -Area 'Dispositivos' `
             -Message ('Mais {0} dispositivo(s) com problema.' -f ($Problems.Count - 5)) `
             -Advice 'Veja a lista completa na seção Dispositivos com problema.'
     }
 
     if ($null -ne $Summary.Drivers -and [int]$Summary.Drivers.SemAssinatura -gt 0) {
-        ConvertTo-SDAlert -Area 'Drivers' `
+        ConvertTo-SDAlert -Code 'DRIVERS_SEM_ASSINATURA' -Area 'Drivers' `
             -Message ('{0} driver(s) sem assinatura digital.' -f $Summary.Drivers.SemAssinatura) `
             -Advice 'Substitua por drivers assinados, obtidos no site do fabricante.'
     }
@@ -145,14 +167,14 @@ function Get-SDDiagnosticAlert {
     $Critical = @($Summary.Eventos | Where-Object { $null -ne $_ -and $_.Nivel -eq 'Critico' })
     if ($Critical.Count -gt 0) {
         $Total = ($Critical | Measure-Object -Property Ocorrencias -Sum).Sum
-        ConvertTo-SDAlert -Area 'Eventos' `
+        ConvertTo-SDAlert -Code 'EVENTOS_CRITICOS' -Area 'Eventos' `
             -Message ('{0} evento(s) crítico(s) nos últimos {1} dias.' -f $Total, $Summary.DiasEventos) `
             -Advice 'Verifique desligamentos forçados, quedas de energia ou falhas de hardware; avalie o uso de nobreak.'
     }
 
     foreach ($Failure in @($Summary.Erros)) {
         if ($null -ne $Failure) {
-            ConvertTo-SDAlert -Area 'Diagnóstico' `
+            ConvertTo-SDAlert -Code 'DIAGNOSTICO_ERRO' -Area 'Diagnóstico' `
                 -Message ('A seção "{0}" não pôde ser consultada.' -f $Failure.Secao) `
                 -Advice 'Repita o diagnóstico; se persistir, use a opção específica do menu para ver o erro.'
         }
