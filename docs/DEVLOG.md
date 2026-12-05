@@ -450,6 +450,26 @@ Windows 10 Pro, build 19045, Windows PowerShell 5.1, sessão de usuário comum:
 
 ---
 
+## 2026-12-05 — Release v1.2.0
+
+### Objetivo
+
+Publicar o assistente de reparo controlado (PR #53) como v1.2.0 (Issue #54).
+
+### Decisão
+
+O autor pediu a preparação da release antes da validação real dos reparos. O PR de release foi preparado registrando essa validação como pendente em README, CHANGELOG (Limitações) e aqui; a recomendação é rodar `docs/VALIDACAO-REPAROS.md` antes de criar a tag.
+
+### Testes realizados
+
+- `build\New-SDRelease.ps1 -Version 1.2.0 -WhatIf` e depois sem `-WhatIf`.
+- Ajustes manuais: aviso de versão atual (deixou de dizer "não executa reparos"), remoção da linha "Em desenvolvimento" da v1.2 nas tabelas e seções de validação e limitações do CHANGELOG.
+- Todos os 13 testes de `tests\` executados no PS 5.1: exit 0 em todos.
+
+**Resultado:** PASSOU (local). Validação real dos reparos: **NÃO EXECUTADA**.
+
+---
+
 ## Modelo para novas sessões
 
 Copie esta estrutura sempre que registrar uma sessão real de desenvolvimento:

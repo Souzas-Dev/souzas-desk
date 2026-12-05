@@ -8,7 +8,7 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
-## [Não lançado]
+## [1.2.0] - 2026-12-05
 
 ### Adicionado
 
@@ -31,6 +31,19 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 ### Corrigido
 
 - A consulta de rede falhava quando `Get-NetIPConfiguration` lançava `Cannot convert the "System.Object[]" value ... to type CimInstance` (adaptadores duplicados ou virtuais; visto na CI do PR #55). `Get-SDNetworkInfo` passa a usar a consulta alternativa `Get-SDNetworkInfoFallback`, com o mesmo resultado (#56).
+
+### Validação
+
+- Todos os testes de `tests\` executados no Windows PowerShell 5.1 (Windows 10 Pro, build 19045) e na CI; os reparos foram testados com as ações reais substituídas por um gravador.
+- Opção 14 executada como usuário comum: sugestão correta, simulação exibida e, com a confirmação recusada, nenhum arquivo apagado nem registro de reparo criado.
+- Reparos que exigem administrador recusados sem elevação.
+
+### Limitações
+
+- **A execução real dos reparos, como administrador, ainda não foi validada.** Use o roteiro `docs/VALIDACAO-REPAROS.md` em um computador de teste antes de usar em clientes.
+- "Redefinir Winsock e TCP/IP" pode apagar IP fixo, proxy e VPN; valide em máquina virtual.
+- Ponto de restauração depende da Proteção do Sistema ativa e do limite do Windows de um ponto a cada 24 horas.
+- Scripts continuam sem assinatura digital (Authenticode).
 
 ---
 
