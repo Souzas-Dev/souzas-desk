@@ -19,7 +19,9 @@ function Invoke-SDAction {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
-        [ValidateSet('SISTEMA', 'REDE', 'PING', 'RELATORIO', 'TESTE')]
+        # Mantenha igual ao ValidateSet de Write-SDAuditEvent (Audit.psm1).
+        [ValidateSet('SISTEMA', 'REDE', 'PING', 'RELATORIO', 'CONECTIVIDADE', 'DNS', 'SERVICOS',
+            'IMPRESSORAS', 'DRIVERS', 'ARMAZENAMENTO', 'EVENTOS', 'RELATORIO_HTML', 'TESTE')]
         [string]$ActionCode,
 
         [Parameter(Mandatory)]

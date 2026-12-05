@@ -11,7 +11,7 @@
     Author               = 'Souzas Dev'
     CompanyName          = 'Souzas Dev'
     Copyright            = '(c) 2026 Eduardo Souza (Souzas Dev). GPL-3.0-only com termos adicionais (Secao 7). By Souzas Dev.'
-    Description          = 'Souzas Desk - Windows Support Toolkit. Diagnosticos locais de leitura para Windows.'
+    Description          = 'Souzas Desk - Windows Support Toolkit. Diagnosticos locais de leitura para Windows: sistema, rede, DNS, servicos, impressoras, drivers, armazenamento e eventos.'
 
     PowerShellVersion    = '5.1'
     CompatiblePSEditions = @('Desktop')
@@ -20,8 +20,15 @@
         'Modules\AppInfo.psm1',
         'Modules\SystemInfo.psm1',
         'Modules\NetworkInfo.psm1',
+        'Modules\StorageInfo.psm1',
+        'Modules\ServiceInfo.psm1',
+        'Modules\PrinterInfo.psm1',
+        'Modules\DriverInfo.psm1',
+        'Modules\EventInfo.psm1',
+        'Modules\DiagnosticSummary.psm1',
         'Modules\Reporting.psm1',
         'Modules\Audit.psm1',
+        'Modules\DataRetention.psm1',
         'Modules\MenuAction.psm1'
     )
 
@@ -33,8 +40,24 @@
         'Get-SDNetworkInfo',
         'Test-SDConnectivity',
         'Test-SDValidTarget',
+        'Test-SDDnsResolution',
+        'Test-SDTcpPort',
+        'Resolve-SDConnectivityVerdict',
+        'Invoke-SDConnectivityCheck',
+        'Get-SDStorageInfo',
+        'Get-SDDiskHealth',
+        'Get-SDServiceStatus',
+        'Get-SDPrinterInfo',
+        'Get-SDDeviceProblem',
+        'Get-SDDriverSummary',
+        'Get-SDRecentEvent',
+        'Get-SDEventSummary',
+        'Get-SDDiagnosticSummary',
+        'Get-SDDiagnosticAlert',
         'Export-SDReport',
+        'Export-SDHtmlReport',
         'Write-SDAuditEvent',
+        'Clear-SDOldData',
         'Invoke-SDAction'
     )
     CmdletsToExport      = @()
@@ -43,7 +66,7 @@
 
     PrivateData          = @{
         PSData = @{
-            Tags         = @('Windows', 'Diagnostics', 'Support', 'Toolkit')
+            Tags         = @('Windows', 'Diagnostics', 'Support', 'Toolkit', 'HelpDesk', 'Printers', 'Drivers')
             ProjectUri   = 'https://github.com/Souzas-Dev/souzas-desk'
             LicenseUri   = 'https://github.com/Souzas-Dev/souzas-desk/blob/main/LICENSE'
             ReleaseNotes = 'https://github.com/Souzas-Dev/souzas-desk/blob/main/CHANGELOG.md'

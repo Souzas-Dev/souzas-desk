@@ -4,11 +4,23 @@
 <#
 .SYNOPSIS
     Registra somente o codigo da acao, status e horario (sem dados de usuario/rede).
+.DESCRIPTION
+    Quando acoes.csv passa de MaxLogBytes, ele e arquivado como
+    acoes-AAAAMMDD-HHMMSS.csv e um novo arquivo e iniciado. Os arquivados
+    antigos sao removidos por Clear-SDOldData.
 #>
+
+# Tamanho maximo de acoes.csv antes da rotacao.
+$script:MaxLogBytes = 1MB
+
 function Write-SDAuditEvent {
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)][ValidateSet('SISTEMA', 'REDE', 'PING', 'RELATORIO', 'TESTE')][string] $Action,
+        # Mantenha igual ao ValidateSet de Invoke-SDAction (MenuAction.psm1).
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('SISTEMA', 'REDE', 'PING', 'RELATORIO', 'CONECTIVIDADE', 'DNS', 'SERVICOS',
+            'IMPRESSORAS', 'DRIVERS', 'ARMAZENAMENTO', 'EVENTOS', 'RELATORIO_HTML', 'TESTE')]
+        [string] $Action,
         [Parameter(Mandatory = $true)][ValidateSet('OK', 'ERRO')][string] $Status,
         [Parameter(Mandatory = $true)][string] $DataFolder
     )
@@ -19,6 +31,16 @@ function Write-SDAuditEvent {
     }
 
     $File = Join-Path $LogFolder 'acoes.csv'
+
+    # Rotacao: arquiva o log atual quando ele fica grande demais.
+    $Current = Get-Item -LiteralPath $File -ErrorAction SilentlyContinue
+    if ($null -ne $Current -and $Current.Length -ge $script:MaxLogBytes) {
+        $Archive = Join-Path $LogFolder ('acoes-{0}.csv' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+        if (-not (Test-Path -LiteralPath $Archive)) {
+            Move-Item -LiteralPath $File -Destination $Archive -ErrorAction Stop
+        }
+    }
+
     if (-not (Test-Path -LiteralPath $File -PathType Leaf)) {
         Set-Content -LiteralPath $File -Value 'DataHora,Acao,Status' -Encoding UTF8 -ErrorAction Stop
     }

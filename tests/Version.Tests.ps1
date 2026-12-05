@@ -18,7 +18,11 @@ Import-Module -Name $ManifestPath -Force -ErrorAction Stop
 $Esperadas = @(
     'Get-SDVersion', 'Get-SDDefaultDataFolder', 'Get-SDSystemInfo',
     'Get-SDNetworkInfo', 'Test-SDConnectivity', 'Test-SDValidTarget',
-    'Export-SDReport', 'Write-SDAuditEvent', 'Invoke-SDAction'
+    'Export-SDReport', 'Write-SDAuditEvent', 'Invoke-SDAction',
+    'Test-SDDnsResolution', 'Invoke-SDConnectivityCheck', 'Get-SDStorageInfo',
+    'Get-SDServiceStatus', 'Get-SDPrinterInfo', 'Get-SDDeviceProblem',
+    'Get-SDDriverSummary', 'Get-SDRecentEvent', 'Get-SDDiagnosticSummary',
+    'Export-SDHtmlReport', 'Clear-SDOldData'
 )
 foreach ($Nome in $Esperadas) {
     if (-not (Get-Command -Name $Nome -Module 'SouzasDesk' -ErrorAction SilentlyContinue)) {

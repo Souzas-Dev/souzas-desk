@@ -54,7 +54,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 
 ### Pendências para versões futuras
 
-- [ ] Melhorar gerenciamento de logs (rotação e retenção).
+- [x] Melhorar gerenciamento de logs (rotação e retenção).
 - [ ] Revisão jurídica dos termos adicionais da licença.
 - [ ] Migrar testes para Pester 5 com mocks.
 - [ ] Validar também no PowerShell 7.
@@ -78,15 +78,17 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 
 ## v0.2 — Diagnósticos ampliados
 
-- [ ] Diagnóstico de conectividade em etapas.
-- [ ] Testes de resolução DNS.
-- [ ] Consulta de serviços Windows.
-- [ ] Diagnóstico de impressoras.
-- [ ] Inventário de drivers.
-- [ ] Informações de armazenamento.
-- [ ] Consulta de eventos relevantes do sistema.
+- [x] Diagnóstico de conectividade em etapas.
+- [x] Testes de resolução DNS.
+- [x] Consulta de serviços Windows.
+- [x] Diagnóstico de impressoras.
+- [x] Inventário de drivers.
+- [x] Informações de armazenamento.
+- [x] Consulta de eventos relevantes do sistema.
+- [x] Relatório HTML para o cliente, com alertas.
+- [x] Rotação e retenção dos relatórios e logs.
 
-Inicialmente, as novas rotinas deverão operar em modo de leitura.
+As rotinas operam somente em modo de leitura. Este conjunto é o escopo previsto para a v1.0.
 
 ## v0.3 — Manutenção controlada
 

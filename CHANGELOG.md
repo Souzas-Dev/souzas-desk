@@ -8,6 +8,30 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 
 ---
 
+## [Não lançado]
+
+### Adicionado
+
+- Diagnóstico de conectividade em etapas (adaptador, gateway, DNS, internet e HTTPS) com conclusão em linguagem simples (`Invoke-SDConnectivityCheck`).
+- Teste de resolução DNS com tempo de resposta (`Test-SDDnsResolution`) e teste de porta TCP com tempo limite (`Test-SDTcpPort`).
+- Consulta dos serviços-chave do Windows e dos serviços automáticos parados (`Get-SDServiceStatus`).
+- Diagnóstico de impressoras: estado, offline e fila parada (`Get-SDPrinterInfo`).
+- Dispositivos com problema no Gerenciador de Dispositivos e inventário de drivers, com drivers sem assinatura e mais antigos (`Get-SDDeviceProblem`, `Get-SDDriverSummary`).
+- Espaço livre por volume com alerta abaixo de 10% e saúde dos discos físicos (`Get-SDStorageInfo`, `Get-SDDiskHealth`).
+- Eventos críticos e de erro recentes dos logs System e Application, com resumo sem mensagens (`Get-SDRecentEvent`, `Get-SDEventSummary`).
+- Diagnóstico completo com alertas (`Get-SDDiagnosticSummary`) e relatório HTML autocontido para o cliente (`Export-SDHtmlReport`), sem IP, nome do computador, usuário, nomes de impressora nem mensagens de eventos.
+- Opções 5 a 12 no menu e parâmetro `-Technician` para identificar o responsável no relatório HTML.
+- Retenção dos dados do próprio Souzas Desk: relatórios e logs arquivados com mais de 90 dias são removidos ao iniciar (`Clear-SDOldData`, parâmetro `-RetentionDays`, `0` desativa).
+- Rotação do `acoes.csv` ao passar de 1 MB.
+- Teste `Diagnostics.Tests.ps1` (#42), executado na CI: classificação com dados simulados, escape do HTML, alertas, retenção, rotação e consultas reais somente de leitura.
+- Guia do cliente em `docs/GUIA-DO-CLIENTE.md`.
+
+### Modificado
+
+- Códigos de auditoria ampliados para as novas opções do menu.
+
+---
+
 ## [0.1.4] - 2026-12-03
 
 ### Adicionado

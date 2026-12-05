@@ -23,8 +23,15 @@ souzas-desk/
 |       |-- AppInfo.psm1
 |       |-- SystemInfo.psm1
 |       |-- NetworkInfo.psm1
+|       |-- StorageInfo.psm1
+|       |-- ServiceInfo.psm1
+|       |-- PrinterInfo.psm1
+|       |-- DriverInfo.psm1
+|       |-- EventInfo.psm1
+|       |-- DiagnosticSummary.psm1
 |       |-- Reporting.psm1
 |       |-- Audit.psm1
+|       |-- DataRetention.psm1
 |       `-- MenuAction.psm1
 |
 |-- build/
@@ -35,6 +42,7 @@ souzas-desk/
 |-- tests/
 |   |-- Action.Tests.ps1
 |   |-- Audit.Integration.Tests.ps1
+|   |-- Diagnostics.Tests.ps1
 |   |-- License.Tests.ps1
 |   |-- Lint.Tests.ps1
 |   |-- Release.Tests.ps1
@@ -48,6 +56,7 @@ souzas-desk/
 |   |-- ARQUITETURA.md
 |   |-- DEVLOG.md
 |   |-- GIT-GITHUB.md
+|   |-- GUIA-DO-CLIENTE.md
 |   |-- INICIANTES.md
 |   |-- ROADMAP.md
 |   `-- SEGURANCA.md
@@ -98,9 +107,16 @@ O menu principal importa o manifesto, que carrega todos os módulos, e coordena 
 | `SouzasDesk.psd1` | Manifesto: versão (`ModuleVersion`), módulos e funções exportadas |
 | `AppInfo.psm1` | Informar versão e pasta de dados padrão |
 | `SystemInfo.psm1` | Consultar sistema, CPU e memória |
-| `NetworkInfo.psm1` | Consultar rede e testar conectividade |
-| `Reporting.psm1` | Produzir relatório JSON |
-| `Audit.psm1` | Registrar eventos locais |
+| `NetworkInfo.psm1` | Consultar rede, testar ping, DNS, porta TCP e conectividade em etapas |
+| `StorageInfo.psm1` | Espaço livre por volume e saúde dos discos físicos |
+| `ServiceInfo.psm1` | Estado dos serviços-chave e serviços automáticos parados |
+| `PrinterInfo.psm1` | Impressoras, estado, offline e fila |
+| `DriverInfo.psm1` | Dispositivos com erro e inventário de drivers |
+| `EventInfo.psm1` | Eventos críticos e de erro recentes e resumo sem mensagens |
+| `DiagnosticSummary.psm1` | Executar todos os diagnósticos isoladamente e gerar alertas |
+| `Reporting.psm1` | Produzir relatórios JSON e HTML |
+| `Audit.psm1` | Registrar eventos locais, com rotação do CSV |
+| `DataRetention.psm1` | Remover relatórios e logs arquivados antigos do próprio Souzas Desk |
 | `MenuAction.psm1` | Executar uma ação e registrar o status, separando erros de diagnóstico e de auditoria |
 | `New-SDPackage.ps1` | Gerar o pacote zip e o SHA256 da versão |
 | `Get-SDReleaseNotes.ps1` | Extrair do CHANGELOG as notas da release da versão, recusando entradas vazias ou com `- TODO` |
@@ -145,9 +161,29 @@ Recebe informações de sistema e rede e cria um relatório JSON resumido.
 
 O relatório omite IP, gateway, DNS, hostname, usuário e identificadores de interface.
 
+### Invoke-SDConnectivityCheck e Resolve-SDConnectivityVerdict
+
+Executa cinco etapas (adaptador, gateway, DNS, internet por ICMP e HTTPS por TCP 443) e devolve as etapas com `OK`, `FALHA` ou `IGNORADO`. A conclusão vem de `Resolve-SDConnectivityVerdict`, uma função pura testada com dados simulados. A saída não mostra o IP do gateway.
+
+### Get-SDStorageInfo, Get-SDServiceStatus, Get-SDPrinterInfo, Get-SDDeviceProblem, Get-SDRecentEvent
+
+Consultas de leitura via CIM e `Get-WinEvent`. Cada uma converte o dado bruto em objeto com uma coluna `Situacao` por meio de uma função interna `ConvertTo-SD*`, testada no escopo do módulo com objetos simulados. Assim a regra de classificação não depende do estado da máquina de teste.
+
+### Get-SDDiagnosticSummary e Get-SDDiagnosticAlert
+
+Executa todas as seções de forma isolada: a falha de uma fica em `Erros` e não interrompe as demais. O resumo é seguro para relatório (sem IP, nome do computador, usuário, nomes de impressora nem mensagens de eventos). `Get-SDDiagnosticAlert` transforma o resumo em uma lista de pontos de atenção.
+
+### Export-SDHtmlReport
+
+Gera `reports\relatorio-*.html` autocontido (CSS embutido, sem scripts, com `Content-Security-Policy`). Todo texto passa por `HtmlEncode`, o que impede que um nome de dispositivo injete HTML. Inclui os avisos legais com `By Souzas Dev`.
+
+### Clear-SDOldData
+
+Remove apenas arquivos com o padrão de nome do Souzas Desk (`relatorio-*.json|html` e `acoes-*.csv` arquivados) mais antigos que `-RetentionDays`. Suporta `-WhatIf`. Nunca remove o `acoes.csv` atual nem arquivos de outros programas.
+
 ### Write-SDAuditEvent
 
-Registra data/hora, código da ação e status em arquivo CSV.
+Registra data/hora, código da ação e status em arquivo CSV. Ao passar de 1 MB, o arquivo é arquivado como `acoes-AAAAMMDD-HHMMSS.csv`.
 
 ### Invoke-SDAction
 
@@ -170,9 +206,11 @@ Arquivos gerados localmente, por padrão em `%LOCALAPPDATA%\SouzasDesk` (ou na p
 ```text
 %LOCALAPPDATA%\SouzasDesk\
 |-- reports\
-|   `-- relatorio-*.json
+|   |-- relatorio-*.json
+|   `-- relatorio-*.html
 `-- logs\
-    `-- acoes.csv
+    |-- acoes.csv
+    `-- acoes-*.csv   (arquivados pela rotacao)
 ```
 
 Os dados ficam fora da pasta do código. O `.gitignore` mantém `data/` (usada até a v0.1.1) e `dist/` (pacotes gerados) fora do versionamento.
@@ -183,7 +221,6 @@ Esses arquivos não devem ser publicados sem revisão.
 
 - Os módulos dependem de recursos disponíveis no Windows.
 - Os testes usam scripts próprios; ainda não há Pester com mocks das consultas do Windows.
-- Os logs ainda não possuem rotação ou retenção automática.
 - Não existem interface gráfica ou execução remota.
 
 ## 8.1 Versionamento e distribuição
