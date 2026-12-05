@@ -15,7 +15,7 @@ O roadmap apresenta intenções de desenvolvimento, não prazos ou entregas gara
 | v0.1.4 | Procedência do pacote | Implementada |
 | v1.0.0 | Diagnósticos ampliados e relatório HTML | Implementada |
 | v1.1.0 | Atendimento: relatório da empresa e recomendações | Implementada |
-| v1.2 | Assistentes de reparo controlados | Em desenvolvimento |
+| v1.2.0 | Assistente de reparo controlado | Implementada |
 | v1.3 | Interface gráfica para Windows | Planejada |
 | v1.4 | Integrações opcionais Microsoft | Planejada |
 
@@ -103,7 +103,7 @@ As rotinas operam somente em modo de leitura.
 - [x] `Iniciar-SouzasDesk.cmd`: dois cliques, sem alterar a política de execução, dados ao lado da ferramenta.
 - [ ] Validar o fluxo completo em um atendimento real.
 
-## v1.2 — Manutenção controlada
+## v1.2.0 — Manutenção controlada
 
 - [x] Integrar SFC e DISM (DISM /RestoreHealth seguido de SFC /scannow).
 - [x] Limpeza de temporários (Lixeira só sob pedido) e destravamento da fila de impressão.

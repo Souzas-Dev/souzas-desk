@@ -6,7 +6,7 @@
 
 **Diagnóstico, automação e suporte técnico para ambientes Windows com PowerShell.**
 
-![Version](https://img.shields.io/badge/Version-1.1.0-blue)
+![Version](https://img.shields.io/badge/Version-1.2.0-blue)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows)
 ![Status](https://img.shields.io/badge/Status-Est%C3%A1vel-brightgreen)
@@ -41,7 +41,7 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 - Manter registros locais das operações.
 - Evoluir para uma plataforma modular de suporte.
 
-> **Versão atual:** a v1.1.0 é focada em diagnóstico e atendimento: relatório para o cliente, com recomendações, e relatório consolidado da empresa. Não executa reparos nem altera configurações do Windows.
+> **Versão atual:** a v1.2.0 traz diagnóstico, relatórios para o cliente e o **assistente de reparo controlado** (opção 14). As opções 1 a 13 são somente leitura; a opção 14 altera o Windows apenas depois da simulação e da confirmação digitando `SIM`.
 
 ---
 
@@ -65,7 +65,7 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 | Recomendações | "O que fazer" em cada ponto de atenção, em português | ✅ v1.1 |
 | Relatório da empresa | Consolidado de várias máquinas em um único HTML | ✅ v1.1 |
 | Iniciador `.cmd` | Abre com dois cliques e grava ao lado da ferramenta (pendrive) | ✅ v1.1 |
-| Reparos | Limpeza, fila de impressão, rede, serviços, dispositivos e arquivos do Windows, com simulação e confirmação | ✅ Não lançado |
+| Reparos | Limpeza, fila de impressão, rede, serviços, dispositivos e arquivos do Windows, com simulação e confirmação | ✅ v1.2 |
 | Interface gráfica | Aplicativo desktop para Windows | 🔜 Planejado |
 
 ---
@@ -96,21 +96,21 @@ Seu desenvolvimento também tem caráter educacional, permitindo estudar PowerSh
 2. Confira a integridade do pacote. Os dois valores exibidos devem ser idênticos:
 
 ```powershell
-(Get-FileHash .\SouzasDesk-v1.1.0.zip -Algorithm SHA256).Hash.ToLower()
-Get-Content .\SouzasDesk-v1.1.0.zip.sha256
+(Get-FileHash .\SouzasDesk-v1.2.0.zip -Algorithm SHA256).Hash.ToLower()
+Get-Content .\SouzasDesk-v1.2.0.zip.sha256
 ```
 
    A partir da v0.1.4, confirme também que o zip foi gerado pelo workflow oficial deste repositório (atestado de procedência). Requer o [GitHub CLI](https://cli.github.com/) autenticado; a saída deve terminar com `Verification succeeded!`:
 
 ```powershell
-gh attestation verify .\SouzasDesk-v1.1.0.zip --repo Souzas-Dev/souzas-desk
+gh attestation verify .\SouzasDesk-v1.2.0.zip --repo Souzas-Dev/souzas-desk
 ```
 
 3. Desbloqueie o zip e extraia:
 
 ```powershell
-Unblock-File .\SouzasDesk-v1.1.0.zip
-Expand-Archive .\SouzasDesk-v1.1.0.zip -DestinationPath .\SouzasDesk
+Unblock-File .\SouzasDesk-v1.2.0.zip
+Expand-Archive .\SouzasDesk-v1.2.0.zip -DestinationPath .\SouzasDesk
 cd .\SouzasDesk
 ```
 
@@ -162,7 +162,7 @@ Se a política de execução impedir o script, consulte o [guia de iniciantes](d
 
 ```text
 ================================================
-            SOUZAS DESK | v1.1.0
+            SOUZAS DESK | v1.2.0
           Windows Support Toolkit
                 By Souzas Dev
 ================================================
@@ -298,6 +298,13 @@ release do CHANGELOG, a preparação de uma nova versão, os
 controles de segurança dos workflows e a sincronização da versão
 entre manifesto, README, CHANGELOG e ROADMAP. Nenhum teste grava arquivos dentro do repositório.
 
+**v1.2.0:** os 13 testes foram executados no Windows PowerShell 5.1
+(Windows 10 Pro, build 19045) e na CI. Os reparos foram testados com as
+ações reais substituídas por um gravador; a opção 14 foi executada como
+usuário comum até a confirmação, sem alterar nada. **A execução real de
+cada reparo, como administrador, ainda não foi validada** (roteiro em
+[docs/VALIDACAO-REPAROS.md](docs/VALIDACAO-REPAROS.md)).
+
 **v1.1.0:** os 12 testes foram executados no Windows PowerShell 5.1
 (Windows 10 Pro, build 19045) e na CI, e o fluxo de atendimento foi
 executado a partir do pacote gerado, pelo `Iniciar-SouzasDesk.cmd`,
@@ -364,7 +371,7 @@ Consulte a [política de segurança](docs/SEGURANCA.md).
 | v0.1.4 | Procedência do pacote | Implementada |
 | v1.0.0 | Diagnósticos ampliados e relatório HTML | Implementada |
 | v1.1.0 | Atendimento: relatório da empresa e recomendações | Implementada |
-| v1.2 | Assistentes de reparo com confirmação e segurança | Em desenvolvimento |
+| v1.2.0 | Assistente de reparo controlado | Implementada |
 | v1.3 | Interface gráfica para Windows | Planejada |
 | v1.4 | Integrações opcionais com serviços Microsoft | Planejada |
 
