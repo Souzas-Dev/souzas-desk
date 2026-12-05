@@ -23,7 +23,7 @@ As alterações são classificadas como adicionadas, modificadas, corrigidas ou 
 - Opções 5 a 12 no menu e parâmetro `-Technician` para identificar o responsável no relatório HTML.
 - Retenção dos dados do próprio Souzas Desk: relatórios e logs arquivados com mais de 90 dias são removidos ao iniciar (`Clear-SDOldData`, parâmetro `-RetentionDays`, `0` desativa).
 - Rotação do `acoes.csv` ao passar de 1 MB.
-- Teste `Diagnostics.Tests.ps1`, executado na CI: classificação com dados simulados, escape do HTML, alertas, retenção, rotação e consultas reais somente de leitura.
+- Teste `Diagnostics.Tests.ps1` (#42), executado na CI: classificação com dados simulados, escape do HTML, alertas, retenção, rotação e consultas reais somente de leitura.
 - Guia do cliente em `docs/GUIA-DO-CLIENTE.md`.
 
 ### Modificado
